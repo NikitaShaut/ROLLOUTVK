@@ -378,6 +378,10 @@ export function createSkyBackdrop(level, world) {
   sun.position.set(-42, 28, 90);
   group.add(sun);
 
+  // Warm sunlight softly illuminates nearby clouds.
+  const sunLight = new THREE.PointLight("#ffbd72", 2.2, 95, 2);
+  sunLight.position.copy(sun.position);
+  group.add(sunLight);
   const random = seeded(level.id * 7919 + 17);
   const finishZ = level.finish.z;
 
