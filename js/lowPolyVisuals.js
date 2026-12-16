@@ -282,6 +282,7 @@ export function createPlatformVisual(platform, world) {
 
 export function createSkyBackdrop(level, world) {
     const group = new THREE.Group();
+        group.userData.clouds = [];
     // Gradient sky dome.
   const skyGeometry = new THREE.SphereGeometry(180, 32, 24);
 
@@ -533,6 +534,8 @@ export function createSkyBackdrop(level, world) {
       -15 + random() * (finishZ + 30)
     );
 
+    cloud.userData.drift = 0.12 + random() * 0.1;
+    group.userData.clouds.push(cloud);
     group.add(cloud);
   }
 
