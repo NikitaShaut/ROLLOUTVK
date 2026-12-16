@@ -121,7 +121,7 @@ export class Controls {
 
     touchAxis = Math.max(-1, Math.min(1, touchAxis));
 
-    const targetAxis = keyAxis !== 0 ? keyAxis : touchAxis;
+    const targetAxis = -(keyAxis !== 0 ? keyAxis : touchAxis);
     const response = targetAxis === 0 ? 12 : 20;
 
     this.steerAxis +=

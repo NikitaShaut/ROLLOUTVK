@@ -280,13 +280,18 @@ export class RollOutGame {
       this.renderer.updateVisuals(this.ballState, this.currentLevel, this.elapsed, dt);
       this.renderer.updateCamera(this.ballState, this.controls.steerAxis, dt, false);
       this.ui.updateHud(this.currentLevel, this.collectedIndices.size, this.ballState.z, this.elapsed);
-    } else {
-      this.renderer.updateCamera(this.ballState, 0, dt, true);
-    }
+      } else {
+        this.renderer.updateCamera(
+          this.ballState,
+          0,
+          dt,
+          this.mode === "menu"
+        );
+      }
 
-    this.renderer.render();
-  }
-}
+          this.renderer.render();
+        }
+      }
 
 function ballJumped(state) {
   if (state.jumpedThisStep) {
