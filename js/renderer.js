@@ -312,6 +312,12 @@ this.platformMeshes.set(p, mesh);
   }
 
   updateVisuals(ballState, level, elapsed, dt) {
+        // Slowly drifting clouds.
+    if (this.skyBackdrop?.userData.clouds) {
+      for (const cloud of this.skyBackdrop.userData.clouds) {
+        cloud.position.x += cloud.userData.drift * dt;
+      }
+    }
     // Ball transform & rolling rotation
     this.ballGroup.position.set(ballState.x, ballState.y, ballState.z);
     const rollDelta = (ballState.vz * dt) / BALL_RADIUS;
