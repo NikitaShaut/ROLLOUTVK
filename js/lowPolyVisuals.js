@@ -183,13 +183,13 @@ export function createPlatformVisual(platform, world) {
     [1, 1, 1]
   );
 
-  // Warm soil layer under the grass.
+  // Organic warm soil layer under the grass.
   addMesh(
     group,
-    new THREE.BoxGeometry(
+    createIslandTop(
       platform.w * 1.015,
-      platform.h * 0.65,
-      platform.d * 1.015
+      platform.d * 1.015,
+      platform.h * 0.65
     ),
     soil,
     [0, -platform.h * 0.72, 0],
@@ -209,7 +209,7 @@ export function createPlatformVisual(platform, world) {
     [1, 1, 1],
     [0, random() * 0.15, 0]
   );
-  
+
   // Large angular cliff faces around the island underside.
   const count = 9 + Math.floor(random() * 4);
 
