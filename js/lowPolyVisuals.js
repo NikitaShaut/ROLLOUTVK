@@ -276,7 +276,8 @@ export function createPlatformVisual(platform, world) {
       [0.7 + random() * 0.4, 0.2, 0.7 + random() * 0.4]
     );
   }
-
+  return group;
+}
   
 
 export function createSkyBackdrop(level, world) {
@@ -541,4 +542,4 @@ export function createSkyBackdrop(level, world) {
 
   return group;
 }
-// 213
+// 21
