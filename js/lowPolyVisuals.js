@@ -281,6 +281,43 @@ export function createPlatformVisual(platform, world) {
 }
 
 export function createSkyBackdrop(level, world) {
+    // Gradient sky dome.
+  const skyGeometry = new THREE.SphereGeometry(180, 32, 24);
+
+  const skyMaterial = new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    depthWrite: false,
+    uniforms: {
+      topColor: { value: new THREE.Color(world.skyTop) },
+      bottomColor: { value: new THREE.Color(world.skyBottom) }
+    },
+    vertexShader: `
+      varying vec3 vWorldPosition;
+
+      void main() {
+        vec4 worldPosition = modelMatrix * vec4(position, 1.0);
+        vWorldPosition = worldPosition.xyz;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 topColor;
+      uniform vec3 bottomColor;
+      varying vec3 vWorldPosition;
+
+      void main() {
+        float height = normalize(vWorldPosition).y;
+        float gradient = smoothstep(-0.25, 0.85, height);
+        vec3 color = mix(bottomColor, topColor, gradient);
+
+        gl_FragColor = vec4(color, 1.0);
+      }
+    `
+  });
+
+  const skyDome = new THREE.Mesh(skyGeometry, skyMaterial);
+  skyDome.renderOrder = -1000;
+  group.add(skyDome);
   const group = new THREE.Group();
   const random = seeded(level.id * 7919 + 17);
   const finishZ = level.finish.z;
