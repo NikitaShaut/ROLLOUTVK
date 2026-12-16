@@ -206,28 +206,53 @@ export function createPlatformVisual(platform, world) {
     [0.08, random() * 0.5, 0.06]
   );
 
-  // Secondary rocky formations.
-  const count = 7 + Math.floor(random() * 5);
+  // Large angular cliff faces around the island underside.
+  const count = 9 + Math.floor(random() * 4);
 
   for (let i = 0; i < count; i++) {
     const angle = (i / count) * Math.PI * 2;
-    const size = 0.35 + random() * 0.5;
+    const size = 0.45 + random() * 0.55;
+
+    const radialX = platform.w * (0.28 + random() * 0.16);
+    const radialZ = platform.d * (0.28 + random() * 0.16);
 
     addMesh(
       group,
       ROCK_GEO,
-      i % 3 === 0 ? rockLight : rockDark,
+      i % 4 === 0 ? rockLight : (i % 3 === 0 ? rock : rockDark),
       [
-        Math.cos(angle) * platform.w * 0.36,
-        -platform.h * (0.85 + random() * 0.85),
-        Math.sin(angle) * platform.d * 0.36
+        Math.cos(angle) * radialX,
+        -platform.h * (1.0 + random() * 0.75),
+        Math.sin(angle) * radialZ
       ],
       [
-        size,
-        size * (1.1 + random()),
-        size
+        size * 1.25,
+        size * (1.4 + random() * 0.8),
+        size * 1.1
       ],
-      [random(), random() * Math.PI, random()]
+      [random() * 0.5, angle + random() * 0.4, random() * 0.5]
+    );
+  }
+
+  // A few long stone ledges beneath the rim.
+  for (let i = 0; i < 4; i++) {
+    const angle = (i / 4) * Math.PI * 2;
+
+    addMesh(
+      group,
+      ROCK_GEO,
+      i % 2 ? rockDark : rockLight,
+      [
+        Math.cos(angle) * platform.w * 0.32,
+        -platform.h * (0.72 + random() * 0.25),
+        Math.sin(angle) * platform.d * 0.32
+      ],
+      [
+        platform.w * 0.16,
+        platform.h * 0.55,
+        platform.d * 0.16
+      ],
+      [random() * 0.4, angle, random() * 0.4]
     );
   }
 
