@@ -107,6 +107,7 @@ export class GameRenderer {
     this.crystalMeshes = [];
     this.checkpointMeshes = [];
     this.finishRing = null;
+    this.skyBackdrop = null;
   }
 
   buildLevel(level) {
@@ -116,8 +117,9 @@ export class GameRenderer {
 
 // Low-poly environment
 if (level.worldIndex === 0) {
-  const backdrop = createSkyBackdrop(level, world);
-  this.levelGroup.add(backdrop);
+    const backdrop = createSkyBackdrop(level, world);
+    this.levelGroup.add(backdrop);
+    this.skyBackdrop = backdrop;
 } else {
   // Keep the existing distant scenery for other worlds.
   const decorGeo = new THREE.CylinderGeometry(1.5, 0.3, 18, 6);
