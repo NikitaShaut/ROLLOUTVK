@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { WORLDS, BALL_SKINS } from "./levelData.js";
 import { BALL_RADIUS } from "./physics.js";
+import { createPlatformVisual, createSkyBackdrop } from "./lowPolyVisuals.js";
 
 export class GameRenderer {
   constructor(canvas, saveManager) {
@@ -113,68 +114,84 @@ export class GameRenderer {
     const world = WORLDS[level.worldIndex % WORLDS.length];
     this.applyWorldTheme(level.worldIndex);
 
-    // Ambient backdrop islands / pillars
-    const decorGeo = new THREE.CylinderGeometry(1.5, 0.3, 18, 6);
-    const decorMat = new THREE.MeshStandardMaterial({
-      color: world.platformSide,
-      roughness: 0.85,
-      metalness: 0.1
-    });
-    for (let i = 0; i < 18; i++) {
-      const side = i % 2 === 0 ? -1 : 1;
-      const mesh = new THREE.Mesh(decorGeo, decorMat);
-      mesh.position.set(
-        side * (16 + (i % 5) * 6),
-        -14 - (i % 4) * 5,
-        (i / 18) * (level.finish.z + 20)
-      );
-      mesh.scale.setScalar(0.8 + (i % 3) * 0.55);
-      this.levelGroup.add(mesh);
-    }
+// Low-poly environment
+if (level.worldIndex === 0) {
+  const backdrop = createSkyBackdrop(level, world);
+  this.levelGroup.add(backdrop);
+} else {
+  // Keep the existing distant scenery for other worlds.
+  const decorGeo = new THREE.CylinderGeometry(1.5, 0.3, 18, 6);
+  const decorMat = new THREE.MeshStandardMaterial({
+    color: world.platformSide,
+    roughness: 0.85,
+    metalness: 0.1
+  });
 
+  for (let i = 0; i < 18; i++) {
+    const side = i % 2 === 0 ? -1 : 1;
+    const mesh = new THREE.Mesh(decorGeo, decorMat);
+    mesh.position.set(
+      side * (16 + (i % 5) * 6),
+      -14 - (i % 4) * 5,
+      (i / 18) * (level.finish.z + 20)
+    );
+    mesh.scale.setScalar(0.8 + (i % 3) * 0.55);
+    this.levelGroup.add(mesh);
+  }
+}
     // Platforms
     for (const p of level.platforms) {
-      const geo = new THREE.BoxGeometry(p.w, p.h, p.d);
-      let color = world.platformMain;
-      let emissive = "#000000";
-      let emissiveIntensity = 0;
+     let mesh;
 
-      if (p.kind === "boost") {
-        color = "#22c55e";
-        emissive = "#16a34a";
-        emissiveIntensity = 0.45;
-      } else if (p.kind === "crumble") {
-        color = "#d97706";
-        emissive = "#92400e";
-        emissiveIntensity = 0.2;
-      } else if (p.kind === "phase") {
-        color = "#a855f7";
-        emissive = "#7e22ce";
-        emissiveIntensity = 0.4;
-      } else if (p.kind === "finish") {
-        color = "#f59e0b";
-        emissive = "#d97706";
-        emissiveIntensity = 0.35;
-      }
+if (level.worldIndex === 0) {
+  mesh = createPlatformVisual(p, world);
+} else {
+  const geo = new THREE.BoxGeometry(p.w, p.h, p.d);
 
-      const mat = new THREE.MeshStandardMaterial({
-        color,
-        emissive,
-        emissiveIntensity,
-        roughness: p.kind === "ice" ? 0.12 : 0.45,
-        metalness: p.kind === "ice" ? 0.35 : 0.15
-      });
+  let color = world.platformMain;
+  let emissive = "#000000";
+  let emissiveIntensity = 0;
 
-      const mesh = new THREE.Mesh(geo, mat);
-      mesh.position.set(p.x, p.y, p.z);
-      if (p.kind === "ramp") {
-        mesh.rotation.x = -(p.slopeAngle || 0.13);
-      }
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
+  if (p.kind === "boost") {
+    color = "#22c55e";
+    emissive = "#16a34a";
+    emissiveIntensity = 0.45;
+  } else if (p.kind === "crumble") {
+    color = "#d97706";
+    emissive = "#92400e";
+    emissiveIntensity = 0.2;
+  } else if (p.kind === "phase") {
+    color = "#a855f7";
+    emissive = "#7e22ce";
+    emissiveIntensity = 0.4;
+  } else if (p.kind === "finish") {
+    color = "#f59e0b";
+    emissive = "#d97706";
+    emissiveIntensity = 0.35;
+  }
 
-      this.levelGroup.add(mesh);
-      this.platformMeshes.set(p, mesh);
+  const mat = new THREE.MeshStandardMaterial({
+    color,
+    emissive,
+    emissiveIntensity,
+    roughness: p.kind === "ice" ? 0.12 : 0.45,
+    metalness: p.kind === "ice" ? 0.35 : 0.15
+  });
+
+  mesh = new THREE.Mesh(geo, mat);
+}
+
+mesh.position.set(p.x, p.y, p.z);
+
+if (p.kind === "ramp") {
+  mesh.rotation.x = -(p.slopeAngle || 0.13);
+}
+
+mesh.castShadow = true;
+mesh.receiveShadow = true;
+
+this.levelGroup.add(mesh);
+this.platformMeshes.set(p, mesh);
     }
 
     // Finish portal ring
