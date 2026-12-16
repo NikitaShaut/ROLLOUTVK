@@ -177,7 +177,7 @@ export function createPlatformVisual(platform, world) {
   // Main playable surface.
   const top = addMesh(
     group,
-    new THREE.BoxGeometry(platform.w, platform.h, platform.d),
+    createIslandTop(platform.w, platform.d, platform.h),
     surfaceMaterial,
     [0, 0, 0],
     [1, 1, 1]
