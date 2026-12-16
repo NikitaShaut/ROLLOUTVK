@@ -319,39 +319,65 @@ export function createSkyBackdrop(level, world) {
   const skyDome = new THREE.Mesh(skyGeometry, skyMaterial);
   skyDome.renderOrder = -1000;
   group.add(skyDome);
-    // Soft low-poly sun with layered atmospheric glow.
+
+  // Warm low-poly sun with a golden corona.
   const sun = new THREE.Group();
 
+  // Soft outer atmosphere.
   const sunGlowOuter = new THREE.Mesh(
-    new THREE.SphereGeometry(12, 24, 16),
+    new THREE.SphereGeometry(12, 20, 12),
     new THREE.MeshBasicMaterial({
-      color: "#ffe6b0",
+      color: "#ff9f43",
       transparent: true,
-      opacity: 0.07,
+      opacity: 0.09,
       depthWrite: false
     })
   );
 
   const sunGlowInner = new THREE.Mesh(
-    new THREE.SphereGeometry(8, 24, 16),
+    new THREE.SphereGeometry(7, 16, 10),
     new THREE.MeshBasicMaterial({
-      color: "#ffe9bd",
+      color: "#ffbd59",
       transparent: true,
-      opacity: 0.14,
+      opacity: 0.2,
       depthWrite: false
     })
   );
 
+  // Faceted golden sun disc.
   const sunCore = new THREE.Mesh(
-    new THREE.SphereGeometry(4.5, 24, 16),
+    new THREE.IcosahedronGeometry(4.5, 2),
     new THREE.MeshBasicMaterial({
-      color: "#fff2cf"
+      color: "#ffc45e"
     })
   );
 
   sun.add(sunGlowOuter, sunGlowInner, sunCore);
+
+  // Short stylized sun rays.
+  for (let i = 0; i < 12; i++) {
+    const angle = (i / 12) * Math.PI * 2;
+    const ray = new THREE.Mesh(
+      new THREE.ConeGeometry(0.28, 1.8, 4),
+      new THREE.MeshBasicMaterial({
+        color: "#ffd27a",
+        transparent: true,
+        opacity: 0.75
+      })
+    );
+
+    ray.position.set(
+      Math.cos(angle) * 5.3,
+      Math.sin(angle) * 5.3,
+      0
+    );
+    ray.rotation.z = angle - Math.PI / 2;
+    sun.add(ray);
+  }
+
   sun.position.set(-42, 28, 90);
   group.add(sun);
+
   const random = seeded(level.id * 7919 + 17);
   const finishZ = level.finish.z;
 
