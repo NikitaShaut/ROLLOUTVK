@@ -115,6 +115,40 @@ function addFlower(group, x, y, z, random, palette) {
   group.add(flower);
 }
 
+
+function createIslandTop(width, depth, height) {
+  const shape = new THREE.Shape();
+
+  const x = width * 0.5;
+  const z = depth * 0.5;
+
+  shape.moveTo(-x * 0.65, -z);
+  shape.quadraticCurveTo(-x * 0.95, -z * 1.05, -x, -z * 0.55);
+  shape.quadraticCurveTo(-x * 1.04, 0, -x * 0.88, z * 0.55);
+  shape.quadraticCurveTo(-x * 0.75, z * 1.03, -x * 0.35, z);
+  shape.quadraticCurveTo(0, z * 1.06, x * 0.4, z * 0.92);
+  shape.quadraticCurveTo(x * 1.02, z * 0.8, x, z * 0.25);
+  shape.quadraticCurveTo(x * 1.05, -z * 0.35, x * 0.72, -z * 0.82);
+  shape.quadraticCurveTo(x * 0.25, -z * 1.05, -x * 0.2, -z * 0.92);
+  shape.quadraticCurveTo(-x * 0.5, -z * 0.85, -x * 0.65, -z);
+
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: height,
+    bevelEnabled: true,
+    bevelSegments: 2,
+    steps: 1,
+    bevelSize: 0.12,
+    bevelThickness: 0.08,
+    curveSegments: 5
+  });
+
+  geometry.rotateX(-Math.PI / 2);
+  geometry.translate(0, -height / 2, 0);
+
+  return geometry;
+}
+
+
 export function createPlatformVisual(platform, world) {
   const group = new THREE.Group();
   const random = seeded(
