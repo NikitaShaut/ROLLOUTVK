@@ -196,16 +196,20 @@ export function createPlatformVisual(platform, world) {
     [1, 1, 1]
   );
 
-  // Large irregular stone island underneath.
+  // Organic rocky island body underneath.
   const body = addMesh(
     group,
-    ROCK_GEO,
+    createIslandTop(
+      platform.w * 1.12,
+      platform.d * 1.1,
+      platform.h * 1.8
+    ),
     rock,
     [0, -platform.h * 1.35, 0],
-    [platform.w * 0.56, platform.h * 1.8, platform.d * 0.55],
-    [0.08, random() * 0.5, 0.06]
+    [1, 1, 1],
+    [0, random() * 0.15, 0]
   );
-
+  
   // Large angular cliff faces around the island underside.
   const count = 9 + Math.floor(random() * 4);
 
