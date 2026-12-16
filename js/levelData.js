@@ -1,4 +1,5 @@
 export const WORLDS = [
+
 {
   id: 0,
   code: "SKY ISLANDS",
@@ -17,6 +18,7 @@ export const WORLDS = [
   platformSide: "#665c50",
   accentColor: "#e9bd72"
 },
+
   {
     id: 1,
     code: "LAVA WORLD",
