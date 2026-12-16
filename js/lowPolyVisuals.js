@@ -4,7 +4,7 @@ import * as THREE from "three";
 const ROCK_GEO = new THREE.DodecahedronGeometry(1, 0);
 const CLOUD_GEO = new THREE.IcosahedronGeometry(1, 1);
 
-function material(color, roughness = 0.9) {
+function mat(color, roughness = 0.92) {
   return new THREE.MeshStandardMaterial({
     color,
     roughness,
@@ -13,88 +13,195 @@ function material(color, roughness = 0.9) {
 }
 
 function seeded(seed) {
-  let value = seed || 1;
+  let value = Math.abs(seed) || 1;
   return () => {
     value = (value * 16807) % 2147483647;
     return (value - 1) / 2147483646;
   };
 }
 
+function addMesh(group, geometry, material, position, scale, rotation) {
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.position.set(...position);
+  mesh.scale.set(...scale);
+  if (rotation) mesh.rotation.set(...rotation);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  group.add(mesh);
+  return mesh;
+}
+
+function addTree(group, x, y, z, size, random, palette) {
+  const tree = new THREE.Group();
+  const height = size * (1.4 + random() * 0.6);
+
+  addMesh(
+    tree,
+    new THREE.CylinderGeometry(0.09 * size, 0.16 * size, height * 0.55, 6),
+    palette.trunk,
+    [0, height * 0.25, 0],
+    [1, 1, 1]
+  );
+
+  const crownColors = [palette.leaf1, palette.leaf2, palette.leaf3];
+
+  for (let i = 0; i < 3; i++) {
+    const radius = size * (0.42 + random() * 0.12);
+    const crown = addMesh(
+      tree,
+      new THREE.IcosahedronGeometry(radius, 1),
+      crownColors[i],
+      [
+        (random() - 0.5) * size * 0.25,
+        height * (0.58 + i * 0.18),
+        (random() - 0.5) * size * 0.2
+      ],
+      [1, 0.9 + random() * 0.3, 1]
+    );
+  }
+
+  tree.position.set(x, y, z);
+  group.add(tree);
+}
+
+function addBush(group, x, y, z, size, random, palette) {
+  const bush = new THREE.Group();
+
+  for (let i = 0; i < 4; i++) {
+    addMesh(
+      bush,
+      ROCK_GEO,
+      i % 2 ? palette.leaf1 : palette.leaf2,
+      [
+        (random() - 0.5) * size,
+        random() * size * 0.25,
+        (random() - 0.5) * size
+      ],
+      [
+        size * (0.35 + random() * 0.2),
+        size * (0.3 + random() * 0.15),
+        size * (0.35 + random() * 0.2)
+      ],
+      [random(), random(), random()]
+    );
+  }
+
+  bush.position.set(x, y, z);
+  group.add(bush);
+}
+
+function addFlower(group, x, y, z, random, palette) {
+  const flower = new THREE.Group();
+
+  addMesh(
+    flower,
+    new THREE.CylinderGeometry(0.018, 0.025, 0.32, 5),
+    palette.trunk,
+    [0, 0.16, 0],
+    [1, 1, 1]
+  );
+
+  const colors = [palette.flower1, palette.flower2];
+
+  addMesh(
+    flower,
+    new THREE.IcosahedronGeometry(0.105, 0),
+    colors[Math.floor(random() * colors.length)],
+    [0, 0.34, 0],
+    [1, 1, 1]
+  );
+
+  flower.position.set(x, y, z);
+  group.add(flower);
+}
+
 export function createPlatformVisual(platform, world) {
   const group = new THREE.Group();
-
-  const grass = material(world.platformMain);
-  const rock = material(world.platformSide);
-  const rockLight = material("#647b50");
-  const edge = material("#344d38");
-
-  const top = new THREE.Mesh(
-    new THREE.BoxGeometry(platform.w, platform.h, platform.d),
-    grass
-  );
-  top.castShadow = true;
-  top.receiveShadow = true;
-  group.add(top);
-
-  // Large faceted rock mass underneath the platform.
-  const body = new THREE.Mesh(ROCK_GEO, rock);
-  body.scale.set(
-    platform.w * 0.57,
-    platform.h * 1.45,
-    platform.d * 0.56
-  );
-  body.position.y = -platform.h * 0.88;
-  body.castShadow = true;
-  body.receiveShadow = true;
-  group.add(body);
-
-  // Angular rocky formations along the sides.
   const random = seeded(
     Math.floor(platform.x * 91 + platform.z * 17 + platform.w * 31)
   );
 
-  const count = 4 + Math.floor(random() * 3);
+  const grass = mat(world.platformMain);
+  const grassLight = mat("#a9bd87");
+  const rock = mat(world.platformSide);
+  const rockLight = mat("#81776a");
+  const rockDark = mat("#4e514b");
+  const soil = mat("#80694e");
+  const edge = mat("#414942");
+
+  // Main playable surface.
+  const top = addMesh(
+    group,
+    new THREE.BoxGeometry(platform.w, platform.h, platform.d),
+    grass,
+    [0, 0, 0],
+    [1, 1, 1]
+  );
+
+  // Warm soil layer under the grass.
+  addMesh(
+    group,
+    new THREE.BoxGeometry(
+      platform.w * 1.015,
+      platform.h * 0.65,
+      platform.d * 1.015
+    ),
+    soil,
+    [0, -platform.h * 0.72, 0],
+    [1, 1, 1]
+  );
+
+  // Large irregular stone island underneath.
+  const body = addMesh(
+    group,
+    ROCK_GEO,
+    rock,
+    [0, -platform.h * 1.35, 0],
+    [platform.w * 0.56, platform.h * 1.8, platform.d * 0.55],
+    [0.08, random() * 0.5, 0.06]
+  );
+
+  // Secondary rocky formations.
+  const count = 7 + Math.floor(random() * 5);
 
   for (let i = 0; i < count; i++) {
-    const side = i % 2 === 0 ? -1 : 1;
-    const stone = new THREE.Mesh(
+    const angle = (i / count) * Math.PI * 2;
+    const size = 0.35 + random() * 0.5;
+
+    addMesh(
+      group,
       ROCK_GEO,
-      i % 2 === 0 ? rockLight : edge
+      i % 3 === 0 ? rockLight : rockDark,
+      [
+        Math.cos(angle) * platform.w * 0.36,
+        -platform.h * (0.85 + random() * 0.85),
+        Math.sin(angle) * platform.d * 0.36
+      ],
+      [
+        size,
+        size * (1.1 + random()),
+        size
+      ],
+      [random(), random() * Math.PI, random()]
     );
-
-    stone.scale.set(
-      0.35 + random() * 0.55,
-      0.45 + random() * 0.8,
-      0.35 + random() * 0.65
-    );
-
-    stone.position.set(
-      side * (platform.w * 0.38 + random() * 0.35),
-      -platform.h * (0.65 + random() * 0.65),
-      (random() - 0.5) * platform.d * 0.78
-    );
-
-    stone.rotation.set(
-      random() * 1.2,
-      random() * Math.PI,
-      random() * 1.2
-    );
-
-    stone.castShadow = true;
-    group.add(stone);
   }
 
-  // Thin dark edge under the grassy top.
-  const rim = new THREE.Mesh(
-    new THREE.BoxGeometry(
-      platform.w * 1.01,
-      0.16,
-      platform.d * 1.01
-    ),
-    edge
-  );
-  rim.position.y = -platform.h * 0.43;
-  group.add(rim);
+  // Small grass accents along the outer edges only.
+  for (let i = 0; i < 8; i++) {
+    const side = i % 2 === 0 ? -1 : 1;
+
+    addMesh(
+      group,
+      new THREE.DodecahedronGeometry(0.25, 0),
+      grassLight,
+      [
+        side * platform.w * (0.43 + random() * 0.035),
+        platform.h * 0.47,
+        (random() - 0.5) * platform.d * 0.8
+      ],
+      [0.7 + random() * 0.4, 0.2, 0.7 + random() * 0.4]
+    );
+  }
 
   return group;
 }
@@ -102,110 +209,158 @@ export function createPlatformVisual(platform, world) {
 export function createSkyBackdrop(level, world) {
   const group = new THREE.Group();
   const random = seeded(level.id * 7919 + 17);
-
-  const grass = material(world.platformMain);
-  const rock = material(world.platformSide);
-  const treeDark = material("#315c3a");
-  const treeLight = material("#6b994d");
-  const cloud = new THREE.MeshStandardMaterial({
-    color: "#f0f9ff",
-    roughness: 1,
-    flatShading: true,
-    transparent: true,
-    opacity: 0.78
-  });
-
   const finishZ = level.finish.z;
 
-  // Distant floating islands on both sides of the route.
-  for (let i = 0; i < 13; i++) {
-    const side = i % 2 === 0 ? -1 : 1;
+  const palette = {
+    trunk: mat("#70523e"),
+    leaf1: mat("#557e4e"),
+    leaf2: mat("#789c59"),
+    leaf3: mat("#9bb66c"),
+    flower1: mat("#f0c77b"),
+    flower2: mat("#d98e86")
+  };
+
+  const grass = mat("#91a978");
+  const grassLight = mat("#b0c38b");
+  const rock = mat("#746b60");
+  const rockLight = mat("#938575");
+  const rockDark = mat("#514f4a");
+
+  const cloudMaterials = [
+    new THREE.MeshStandardMaterial({
+      color: "#ffffff",
+      roughness: 1,
+      flatShading: true
+    }),
+    new THREE.MeshStandardMaterial({
+      color: "#e5eef0",
+      roughness: 1,
+      flatShading: true
+    })
+  ];
+
+  // Distant floating islands.
+  for (let i = 0; i < 18; i++) {
     const island = new THREE.Group();
+    const size = 2.2 + random() * 3.2;
+    const side = i % 2 === 0 ? -1 : 1;
 
-    const size = 1.5 + random() * 2.4;
-    const z = -15 + random() * (finishZ + 30);
-    const x = side * (13 + random() * 19);
-    const y = -2 + random() * 10;
-
-    const islandTop = new THREE.Mesh(
-      new THREE.DodecahedronGeometry(size, 0),
-      grass
+    // Top grassy layer.
+    addMesh(
+      island,
+      new THREE.DodecahedronGeometry(size, 1),
+      grass,
+      [0, 0.3, 0],
+      [1.5, 0.38, 1.2],
+      [0, random() * Math.PI, 0]
     );
-    islandTop.scale.set(1.45, 0.42, 1.2);
-    islandTop.position.y = 0.35;
-    islandTop.castShadow = true;
-    island.add(islandTop);
 
-    const islandRock = new THREE.Mesh(ROCK_GEO, rock);
-    islandRock.scale.set(size * 1.25, size * 1.15, size);
-    islandRock.position.y = -size * 0.65;
-    islandRock.rotation.y = random() * Math.PI;
-    islandRock.castShadow = true;
-    island.add(islandRock);
+    // Uneven rocky underside.
+    addMesh(
+      island,
+      ROCK_GEO,
+      rock,
+      [0, -size * 0.55, 0],
+      [size * 1.25, size * 1.15, size],
+      [random() * 0.3, random() * Math.PI, random() * 0.3]
+    );
 
-    // Small low-poly trees.
-    const treeCount = 1 + Math.floor(random() * 3);
+    // Extra rock faces.
+    for (let r = 0; r < 5; r++) {
+      const angle = (r / 5) * Math.PI * 2;
+      const stoneSize = size * (0.18 + random() * 0.13);
 
-    for (let t = 0; t < treeCount; t++) {
-      const tree = new THREE.Group();
-      const treeHeight = 1.2 + random() * 1.3;
-
-      const trunk = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.09, 0.14, treeHeight * 0.55, 5),
-        edgeMaterial()
+      addMesh(
+        island,
+        ROCK_GEO,
+        r % 2 ? rockLight : rockDark,
+        [
+          Math.cos(angle) * size * 0.7,
+          -size * (0.4 + random() * 0.45),
+          Math.sin(angle) * size * 0.6
+        ],
+        [stoneSize, stoneSize * 1.4, stoneSize],
+        [random(), random(), random()]
       );
-      trunk.position.y = treeHeight * 0.28;
-      tree.add(trunk);
-
-      const crown = new THREE.Mesh(
-        new THREE.ConeGeometry(
-          0.55 + random() * 0.3,
-          treeHeight,
-          5
-        ),
-        t % 2 === 0 ? treeDark : treeLight
-      );
-      crown.position.y = treeHeight * 0.85;
-      crown.castShadow = true;
-      tree.add(crown);
-
-      tree.position.set(
-        (random() - 0.5) * size * 1.2,
-        0.45,
-        (random() - 0.5) * size
-      );
-
-      island.add(tree);
     }
 
-    island.position.set(x, y, z);
+    // Trees and vegetation on the islands.
+    const treeCount = 2 + Math.floor(random() * 4);
+
+    for (let t = 0; t < treeCount; t++) {
+      const x = (random() - 0.5) * size * 1.25;
+      const z = (random() - 0.5) * size * 0.85;
+
+      addTree(
+        island,
+        x,
+        0.52,
+        z,
+        0.7 + random() * 0.65,
+        random,
+        palette
+      );
+
+      if (random() > 0.35) {
+        addBush(island, x + 0.65, 0.5, z + 0.3, 0.55, random, palette);
+      }
+    }
+
+    // Scattered flowers.
+    for (let f = 0; f < 5; f++) {
+      addFlower(
+        island,
+        (random() - 0.5) * size * 1.15,
+        0.53,
+        (random() - 0.5) * size * 0.8,
+        random,
+        palette
+      );
+    }
+
+    island.position.set(
+      side * (13 + random() * 22),
+      -3 + random() * 12,
+      -18 + random() * (finishZ + 36)
+    );
+
+    island.rotation.y = random() * Math.PI;
     group.add(island);
   }
 
-  // Soft low-poly cloud clusters.
-  for (let i = 0; i < 22; i++) {
-    const puff = new THREE.Mesh(CLOUD_GEO, cloud);
+  // Large layered cloud formations.
+  for (let i = 0; i < 30; i++) {
+    const cloud = new THREE.Group();
+    const size = 2 + random() * 3.5;
+
+    for (let p = 0; p < 5; p++) {
+      addMesh(
+        cloud,
+        CLOUD_GEO,
+        cloudMaterials[p % 2],
+        [
+          (random() - 0.5) * size * 1.5,
+          random() * size * 0.3,
+          (random() - 0.5) * size * 0.9
+        ],
+        [
+          size * (0.55 + random() * 0.4),
+          size * (0.3 + random() * 0.15),
+          size * (0.45 + random() * 0.35)
+        ]
+      );
+    }
+
     const side = i % 2 === 0 ? -1 : 1;
-    const size = 1.8 + random() * 3.2;
 
-    puff.scale.set(
-      size * 1.6,
-      size * 0.48,
-      size
+    cloud.position.set(
+      side * (10 + random() * 25),
+      -5 + random() * 12,
+      -15 + random() * (finishZ + 30)
     );
 
-    puff.position.set(
-      side * (9 + random() * 22),
-      -4 + random() * 11,
-      -12 + random() * (finishZ + 25)
-    );
-
-    group.add(puff);
+    group.add(cloud);
   }
 
   return group;
-}
-
-function edgeMaterial() {
-  return material("#493f35");
 }
