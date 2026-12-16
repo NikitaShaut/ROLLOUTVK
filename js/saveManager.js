@@ -9,6 +9,7 @@ const DEFAULT_SAVE = {
   unlockedBalls: ["classic_blue"],
   equippedBall: "classic_blue",
   lastWorld: 0,
+  hasSeenControlsTutorial: false,
   settings: {
     musicVolume: 0.55,
     sfxVolume: 0.8,

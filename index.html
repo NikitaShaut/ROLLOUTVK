@@ -46,10 +46,11 @@
 
       <div id="hud-toast" class="toast hidden"></div>
 
-      <div class="hud-bottom">
-        <div class="hud-hint">Свайп / A-D / ← → • Прыжок: Space / JUMP</div>
-        <button id="btn-jump" class="jump-btn" aria-label="Прыжок">JUMP</button>
-      </div>
+
+      <div id="control-left" class="control-zone control-left" aria-label="Движение влево"></div>
+      <div id="control-right" class="control-zone control-right" aria-label="Движение вправо"></div>
+      <button id="btn-jump" class="jump-btn" aria-label="Прыжок">JUMP</button>
+
     </div>
 
     <!-- MAIN MENU -->
@@ -183,6 +184,30 @@
         </div>
       </div>
     </div>
+
+      <!-- CONTROLS TUTORIAL -->
+      <div id="tutorial-screen" class="screen modal-backdrop hidden">
+        <div class="modal-card controls-tutorial-card">
+          <div class="badge-win">ПЕРВЫЙ ЗАПУСК</div>
+          <h2>КАК УПРАВЛЯТЬ</h2>
+
+          <div class="tutorial-diagram">
+            <div class="tutorial-side">← ВЛЕВО</div>
+            <div class="tutorial-jump">JUMP</div>
+            <div class="tutorial-side">ВПРАВО →</div>
+          </div>
+
+          <p>Удерживай левую или правую половину экрана, чтобы двигаться.</p>
+          <p>Нажимай центральную кнопку, чтобы прыгать. Можно двигаться и прыгать одновременно.</p>
+
+          <div class="modal-actions">
+            <button id="btn-tutorial-continue" class="btn btn-primary">
+              ПОНЯТНО, ПОЕХАЛИ!
+            </button>
+          </div>
+        </div>
+      </div>
+
   </div>
 
   <script type="module" src="js/main.js"></script>

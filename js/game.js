@@ -55,7 +55,8 @@ export class RollOutGame {
       onResume: () => this.resumeGame(),
       onRestart: () => this.startLevel(this.currentLevel.id),
       onNextLevel: () => this.startLevel(Math.min(60, this.currentLevel.id + 1)),
-      onExitToMenu: (goLevels) => this.exitToMenu(goLevels)
+      onExitToMenu: (goLevels) => this.exitToMenu(goLevels),
+      onTutorialContinue: () => this.continueTutorial(),
     });
 
     this.lastFrameTime = performance.now();
@@ -97,10 +98,30 @@ export class RollOutGame {
 
     this.ui.setModalVisible("pause", false);
     this.ui.setModalVisible("victory", false);
+    this.ui.setModalVisible("tutorial", false);
+
     this.ui.showScreen("hud");
     this.ui.setHudVisible(true);
     this.ui.updateHud(lvl, 0, this.ballState.z, 0);
+
+    if (lvl.id === 1 && !this.save.data.hasSeenControlsTutorial) {
+      this.mode = "tutorial";
+      this.ui.setModalVisible("tutorial", true);
+    } else {
+      this.mode = "playing";
+    }
   }
+
+  continueTutorial() {
+  if (this.mode !== "tutorial") return;
+
+  this.save.data.hasSeenControlsTutorial = true;
+  this.save.save();
+
+  this.ui.setModalVisible("tutorial", false);
+  this.mode = "playing";
+  this.lastFrameTime = performance.now();
+}
 
   resetBallToRespawn() {
     this.ballState.x = this.respawnPoint.x;

@@ -15,7 +15,8 @@ export class UIManager {
       settings: document.getElementById("settings-screen"),
       hud: document.getElementById("hud"),
       pause: document.getElementById("pause-screen"),
-      victory: document.getElementById("victory-screen")
+      victory: document.getElementById("victory-screen"),
+      tutorial: document.getElementById("tutorial-screen")
     };
 
     this.bindUI();
@@ -307,6 +308,9 @@ export class UIManager {
       this.h.onExitToMenu(true);
       this.renderLevelsScreen();
       this.showScreen("levels");
+    });
+    document.getElementById("btn-tutorial-continue").addEventListener("click", () => {
+      this.h.onTutorialContinue();
     });
   }
 }
