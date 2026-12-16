@@ -122,6 +122,17 @@ export function createPlatformVisual(platform, world) {
   );
 
   const grass = mat(world.platformMain);
+    const specialColors = {
+    boost: "#55c878",
+    crumble: "#d99a55",
+    phase: "#a77be8",
+    ice: "#8bd5e8",
+    finish: "#f0c46e"
+  };
+
+  const surfaceMaterial = specialColors[platform.kind]
+    ? mat(specialColors[platform.kind])
+    : grass;
   const grassLight = mat("#a9bd87");
   const rock = mat(world.platformSide);
   const rockLight = mat("#81776a");
@@ -133,7 +144,7 @@ export function createPlatformVisual(platform, world) {
   const top = addMesh(
     group,
     new THREE.BoxGeometry(platform.w, platform.h, platform.d),
-    grass,
+    surfaceMaterial,
     [0, 0, 0],
     [1, 1, 1]
   );
