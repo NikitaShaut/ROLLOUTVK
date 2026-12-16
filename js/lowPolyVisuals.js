@@ -277,6 +277,40 @@ export function createPlatformVisual(platform, world) {
     );
   }
 
+  // High distant cloud layer.
+  for (let i = 0; i < 12; i++) {
+    const cloud = new THREE.Group();
+    const size = 3 + random() * 4;
+
+    for (let p = 0; p < 4; p++) {
+      addMesh(
+        cloud,
+        CLOUD_GEO,
+        cloudMaterials[p % 2],
+        [
+          (random() - 0.5) * size * 1.8,
+          random() * size * 0.2,
+          (random() - 0.5) * size
+        ],
+        [
+          size * (0.7 + random() * 0.5),
+          size * 0.18,
+          size * (0.4 + random() * 0.4)
+        ]
+      );
+    }
+
+    const side = i % 2 === 0 ? -1 : 1;
+
+    cloud.position.set(
+      side * (18 + random() * 24),
+      7 + random() * 9,
+      -10 + random() * (finishZ + 20)
+    );
+
+    group.add(cloud);
+  }
+
   return group;
 }
 
@@ -319,6 +353,39 @@ export function createSkyBackdrop(level, world) {
   const skyDome = new THREE.Mesh(skyGeometry, skyMaterial);
   skyDome.renderOrder = -1000;
   group.add(skyDome);
+    // Soft low-poly sun with layered atmospheric glow.
+  const sun = new THREE.Group();
+
+  const sunGlowOuter = new THREE.Mesh(
+    new THREE.SphereGeometry(12, 24, 16),
+    new THREE.MeshBasicMaterial({
+      color: "#ffe6b0",
+      transparent: true,
+      opacity: 0.07,
+      depthWrite: false
+    })
+  );
+
+  const sunGlowInner = new THREE.Mesh(
+    new THREE.SphereGeometry(8, 24, 16),
+    new THREE.MeshBasicMaterial({
+      color: "#ffe9bd",
+      transparent: true,
+      opacity: 0.14,
+      depthWrite: false
+    })
+  );
+
+  const sunCore = new THREE.Mesh(
+    new THREE.SphereGeometry(4.5, 24, 16),
+    new THREE.MeshBasicMaterial({
+      color: "#fff2cf"
+    })
+  );
+
+  sun.add(sunGlowOuter, sunGlowInner, sunCore);
+  sun.position.set(-42, 28, 90);
+  group.add(sun);
   const random = seeded(level.id * 7919 + 17);
   const finishZ = level.finish.z;
 
