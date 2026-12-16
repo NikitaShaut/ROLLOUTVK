@@ -277,42 +277,7 @@ export function createPlatformVisual(platform, world) {
     );
   }
 
-  // High distant cloud layer.
-  for (let i = 0; i < 12; i++) {
-    const cloud = new THREE.Group();
-    const size = 3 + random() * 4;
-
-    for (let p = 0; p < 4; p++) {
-      addMesh(
-        cloud,
-        CLOUD_GEO,
-        cloudMaterials[p % 2],
-        [
-          (random() - 0.5) * size * 1.8,
-          random() * size * 0.2,
-          (random() - 0.5) * size
-        ],
-        [
-          size * (0.7 + random() * 0.5),
-          size * 0.18,
-          size * (0.4 + random() * 0.4)
-        ]
-      );
-    }
-
-    const side = i % 2 === 0 ? -1 : 1;
-
-    cloud.position.set(
-      side * (18 + random() * 24),
-      7 + random() * 9,
-      -10 + random() * (finishZ + 20)
-    );
-
-    group.add(cloud);
-  }
-
-  return group;
-}
+  
 
 export function createSkyBackdrop(level, world) {
     const group = new THREE.Group();
@@ -535,6 +500,40 @@ export function createSkyBackdrop(level, world) {
       side * (10 + random() * 25),
       -5 + random() * 12,
       -15 + random() * (finishZ + 30)
+    );
+
+    group.add(cloud);
+  }
+
+  // High distant cloud layer.
+  for (let i = 0; i < 12; i++) {
+    const cloud = new THREE.Group();
+    const size = 3 + random() * 4;
+
+    for (let p = 0; p < 4; p++) {
+      addMesh(
+        cloud,
+        CLOUD_GEO,
+        cloudMaterials[p % 2],
+        [
+          (random() - 0.5) * size * 1.8,
+          random() * size * 0.2,
+          (random() - 0.5) * size
+        ],
+        [
+          size * (0.7 + random() * 0.5),
+          size * 0.18,
+          size * (0.4 + random() * 0.4)
+        ]
+      );
+    }
+
+    const side = i % 2 === 0 ? -1 : 1;
+
+    cloud.position.set(
+      side * (18 + random() * 24),
+      7 + random() * 9,
+      -10 + random() * (finishZ + 20)
     );
 
     group.add(cloud);
