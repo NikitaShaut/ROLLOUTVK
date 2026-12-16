@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>ROLL OUT — 3D Arcade Platformer</title>
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- HUD DURING GAMEPLAY -->
+    <div id="hud" class="screen hidden">
+      <div class="hud-top">
+        <div class="hud-pill">
+          <span id="hud-level">УРОВЕНЬ 1</span>
+          <span id="hud-world-tag" class="world-badge">SKY ISLANDS</span>
+        </div>
+
+        <div class="hud-progress-wrap">
+          <div class="hud-progress-bar">
+            <div id="hud-progress-fill" class="hud-progress-fill"></div>
+          </div>
+          <span id="hud-progress-pct">0%</span>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-pill crystals-pill">
+            <span class="gem-icon">◆</span>
+            <span id="hud-crystals">0/0</span>
+          </div>
+          <button id="btn-pause" class="icon-btn" aria-label="Пауза">❚❚</button>
+        </div>
+      </div>
+
+      <div id="hud-toast" class="toast hidden"></div>
+
+      <div class="hud-bottom">
+        <div class="hud-hint">Свайп / A-D / ← → • Прыжок: Space / JUMP</div>
+        <button id="btn-jump" class="jump-btn" aria-label="Прыжок">JUMP</button>
+      </div>
+    </div>
+
+    <!-- MAIN MENU -->
+    <div id="menu-screen" class="screen">
+      <div class="menu-topbar">
+        <div class="currency-box">
+          <span class="gem-icon">◆</span>
+          <span id="menu-crystals">0</span>
+        </div>
+        <div class="stars-box">
+          <span class="star-icon">★</span>
+          <span id="menu-stars">0 / 180</span>
+        </div>
+      </div>
+
+      <div class="menu-center">
+        <div class="brand-sub">3D ARCADE PLATFORMER • 60 LEVELS</div>
+        <h1 class="brand-logo">ROLL <span>OUT</span></h1>
+        <p id="menu-continue-label" class="continue-sub">Готов к запуску — Уровень 1</p>
+
+        <div class="menu-actions">
+          <button id="btn-play" class="btn btn-primary">▶ PLAY</button>
+          <div class="menu-row">
+            <button id="btn-levels" class="btn btn-secondary">LEVELS</button>
+            <button id="btn-balls" class="btn btn-secondary">BALLS</button>
+          </div>
+          <button id="btn-settings" class="btn btn-ghost">SETTINGS</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEVELS SCREEN -->
+    <div id="levels-screen" class="screen overlay-panel hidden">
+      <div class="panel-header">
+        <button class="btn-back" data-target="menu">← НАЗАД</button>
+        <h2>КАРТА МИРОВ И УРОВНЕЙ</h2>
+        <div id="levels-total-stars" class="stars-box">★ 0/180</div>
+      </div>
+
+      <div id="worlds-tabs" class="worlds-tabs"></div>
+      <div id="world-banner" class="world-banner"></div>
+      <div id="levels-grid" class="levels-grid"></div>
+
+      <div id="level-detail-card" class="level-detail-card hidden">
+        <div class="detail-info">
+          <div id="detail-title" class="detail-title">Уровень 1 — Облачный старт</div>
+          <div id="detail-meta" class="detail-meta">Звёзды: ☆☆☆ • Лучшее время: —</div>
+          <div id="detail-conds" class="detail-conds"></div>
+        </div>
+        <button id="btn-start-selected" class="btn btn-primary compact">START</button>
+      </div>
+    </div>
+
+    <!-- BALLS CUSTOMIZATION SCREEN -->
+    <div id="balls-screen" class="screen overlay-panel hidden">
+      <div class="panel-header">
+        <button class="btn-back" data-target="menu">← НАЗАД</button>
+        <h2>ГАРАЖ ШАРОВ</h2>
+        <div class="currency-box">◆ <span id="balls-crystals">0</span></div>
+      </div>
+      <p class="panel-sub">Косметические облики и следы не дают преимущества в физике и прохождении.</p>
+      <div id="balls-grid" class="balls-grid"></div>
+    </div>
+
+    <!-- SETTINGS SCREEN -->
+    <div id="settings-screen" class="screen overlay-panel hidden">
+      <div class="panel-header">
+        <button class="btn-back" data-target="menu">← НАЗАД</button>
+        <h2>НАСТРОЙКИ</h2>
+        <div></div>
+      </div>
+
+      <div class="settings-list">
+        <div class="setting-item">
+          <label for="slider-music">Громкость музыки</label>
+          <input id="slider-music" type="range" min="0" max="100" value="55" />
+          <span id="val-music">55%</span>
+        </div>
+        <div class="setting-item">
+          <label for="slider-sfx">Громкость звуковых эффектов</label>
+          <input id="slider-sfx" type="range" min="0" max="100" value="80" />
+          <span id="val-sfx">80%</span>
+        </div>
+        <div class="setting-item">
+          <label for="slider-sens">Чувствительность управления</label>
+          <input id="slider-sens" type="range" min="50" max="180" value="100" />
+          <span id="val-sens">100%</span>
+        </div>
+        <div class="setting-item danger-zone">
+          <div>
+            <strong>Сброс прогресса</strong>
+            <div class="muted">Удалить звёзды, кристаллы и открытые уровни</div>
+          </div>
+          <button id="btn-reset-save" class="btn btn-danger">СБРОСИТЬ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAUSE MODAL -->
+    <div id="pause-screen" class="screen modal-backdrop hidden">
+      <div class="modal-card">
+        <h2>ПАУЗА</h2>
+        <p id="pause-level-name" class="muted">Уровень 1</p>
+        <div class="modal-actions">
+          <button id="btn-resume" class="btn btn-primary">ПРОДОЛЖИТЬ</button>
+          <button id="btn-restart" class="btn btn-secondary">ЗАНОВО</button>
+          <button id="btn-pause-levels" class="btn btn-secondary">УРОВНИ</button>
+          <button id="btn-pause-menu" class="btn btn-ghost">В МЕНЮ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VICTORY MODAL -->
+    <div id="victory-screen" class="screen modal-backdrop hidden">
+      <div class="modal-card victory-card">
+        <div class="badge-win">УРОВЕНЬ ПРОЙДЕН</div>
+        <h2 id="win-level-title">Уровень 1</h2>
+        <div id="win-stars" class="win-stars">★ ☆ ☆</div>
+        <div class="win-stats">
+          <div><span>Время</span><strong id="win-time">00.0s</strong></div>
+          <div><span>Кристаллы</span><strong id="win-crystals">0/0</strong></div>
+          <div><span>Падений</span><strong id="win-falls">0</strong></div>
+        </div>
+        <div id="win-star-notes" class="win-notes"></div>
+        <div class="modal-actions">
+          <button id="btn-next-level" class="btn btn-primary">NEXT LEVEL →</button>
+          <div class="menu-row">
+            <button id="btn-replay" class="btn btn-secondary">REPLAY</button>
+            <button id="btn-win-levels" class="btn btn-secondary">LEVELS</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
