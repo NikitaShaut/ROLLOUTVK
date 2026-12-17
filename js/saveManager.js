@@ -13,7 +13,8 @@ const DEFAULT_SAVE = {
   settings: {
     musicVolume: 0.55,
     sfxVolume: 0.8,
-    sensitivity: 1.0
+    sensitivity: 1.0,
+    joystickPosition: "left"
   }
 };
 

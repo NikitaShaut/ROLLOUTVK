@@ -715,3 +715,66 @@ html, body, #app {
     height: 54px;
   }
 }
+
+/* JOYSTICK POSITION SETTINGS */
+
+.joystick.position-left {
+  left: max(22px, env(safe-area-inset-left, 0px) + 22px);
+  right: auto;
+  transform: none;
+}
+
+.joystick.position-center {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+}
+
+.joystick.position-right {
+  left: auto;
+  right: max(22px, env(safe-area-inset-right, 0px) + 22px);
+  transform: none;
+}
+
+.joystick-position-options {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.joystick-position-btn {
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--panel-border);
+  background: rgba(15, 23, 42, 0.85);
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.joystick-position-btn.active {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: var(--accent);
+  color: #bae6fd;
+}
+
+.joystick-setting {
+  flex-wrap: wrap;
+}
+
+.joystick-setting-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+@media (max-width: 420px) {
+  .joystick-position-options {
+    width: 100%;
+  }
+
+  .joystick-position-btn {
+    flex: 1;
+  }
+}

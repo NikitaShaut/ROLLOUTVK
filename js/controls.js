@@ -54,6 +54,16 @@ export class Controls {
     this.joystick = document.getElementById("joystick");
     this.thumb = document.getElementById("joystick-thumb");
 
+    const savedPosition = this.saveManager.data.settings.joystickPosition || "left";
+
+    this.joystick.classList.remove(
+      "position-left",
+      "position-center",
+      "position-right"
+    );
+
+    this.joystick.classList.add(`position-${savedPosition}`);
+
     if (!this.joystick || !this.thumb) return;
 
     this.joystick.addEventListener("pointerdown", (e) => {

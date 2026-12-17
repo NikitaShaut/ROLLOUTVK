@@ -207,6 +207,14 @@ export class UIManager {
     document.getElementById("val-music").textContent = `${mSlider.value}%`;
     document.getElementById("val-sfx").textContent = `${sSlider.value}%`;
     document.getElementById("val-sens").textContent = `${sensSlider.value}%`;
+    const joystickPosition = s.joystickPosition || "left";
+
+    document.querySelectorAll(".joystick-position-btn").forEach((btn) => {
+      btn.classList.toggle(
+        "active",
+        btn.dataset.joystickPosition === joystickPosition
+      );
+    });
   }
 
   showVictory(level, stats, earnedStars, notes) {
@@ -282,6 +290,29 @@ export class UIManager {
       this.save.data.settings.sensitivity = v / 100;
       document.getElementById("val-sens").textContent = `${v}%`;
       this.save.save();
+    });
+
+    document.querySelectorAll(".joystick-position-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const position = btn.dataset.joystickPosition;
+
+        this.save.data.settings.joystickPosition = position;
+        this.save.save();
+
+        const joystick = document.getElementById("joystick");
+
+        joystick.classList.remove(
+          "position-left",
+          "position-center",
+          "position-right"
+        );
+
+        joystick.classList.add(`position-${position}`);
+
+        document.querySelectorAll(".joystick-position-btn").forEach((item) => {
+          item.classList.toggle("active", item === btn);
+        });
+      });
     });
 
     document.getElementById("btn-reset-save").addEventListener("click", () => {
