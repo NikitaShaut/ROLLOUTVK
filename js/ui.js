@@ -231,9 +231,12 @@ export class UIManager {
           joystick.classList.add(`position-${position}`);
         }
 
-        document.querySelectorAll(".joystick-position-btn").forEach((item) => {
-          item.classList.toggle("active", item === btn);
-        });
+      document.querySelectorAll(".joystick-position-btn").forEach((btn) => {
+        btn.classList.toggle(
+          "active",
+          btn.dataset.joystickPosition === joystickPosition
+        );
+      });
       });
     });
 
@@ -314,28 +317,32 @@ export class UIManager {
       this.save.save();
     });
 
-    document.querySelectorAll(".joystick-position-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const position = btn.dataset.joystickPosition;
+      document.querySelectorAll(".joystick-position-btn").forEach((btn) => {
+        btn.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
 
-        this.save.data.settings.joystickPosition = position;
-        this.save.save();
+          const position = btn.dataset.joystickPosition;
 
-        const joystick = document.getElementById("joystick");
+          this.save.data.settings.joystickPosition = position;
+          this.save.save();
 
-        joystick.classList.remove(
-          "position-left",
-          "position-center",
-          "position-right"
-        );
+          const joystick = document.getElementById("joystick");
 
-        joystick.classList.add(`position-${position}`);
+          if (joystick) {
+            joystick.classList.remove(
+              "position-left",
+              "position-center",
+              "position-right"
+            );
+            joystick.classList.add(`position-${position}`);
+          }
 
-        document.querySelectorAll(".joystick-position-btn").forEach((item) => {
-          item.classList.toggle("active", item === btn);
+          document.querySelectorAll(".joystick-position-btn").forEach((item) => {
+            item.classList.toggle("active", item === btn);
+          });
         });
       });
-    });
 
     document.getElementById("btn-reset-save").addEventListener("click", () => {
       this.save.reset();
