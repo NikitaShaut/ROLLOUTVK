@@ -91,7 +91,7 @@ export class PhysicsEngine {
       const acceleration = this.acceleration * (isIce ? 0.78 : 1);
 
       // Управление по двум осям.
-      ball.vx += moveX * acceleration * stepDt;
+      ball.vx -= moveX * acceleration * stepDt;
       ball.vz += moveZ * acceleration * stepDt;
 
       // Инерция и торможение.
