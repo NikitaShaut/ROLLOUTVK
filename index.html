@@ -190,19 +190,31 @@
       </div>
     </div>
 
-      <!-- CONTROLS TUTORIAL -->
-      <div class="tutorial-diagram">
-        <div class="tutorial-joystick">
-          <span class="tutorial-arrow up">↑</span>
-          <span class="tutorial-arrow left">←</span>
-          <span class="tutorial-arrow right">→</span>
-          <span class="tutorial-arrow down">↓</span>
-          <span class="tutorial-stick"></span>
-        </div>
-      </div>
 
-<p>Отклоняй джойстик в любую сторону, чтобы управлять шаром.</p>
-<p>Вверх — вперёд, вниз — назад, влево и вправо — повороты. Шар постоянно катится по трассе. Прыжков больше нет.</p>
+<!-- CONTROLS TUTORIAL -->
+<div id="tutorial-screen" class="screen modal-backdrop hidden">
+  <div class="modal-card controls-tutorial-card">
+    <h2>УПРАВЛЕНИЕ</h2>
+
+    <div class="tutorial-diagram">
+      <div class="tutorial-joystick">
+        <span class="tutorial-arrow up">↑</span>
+        <span class="tutorial-arrow left">←</span>
+        <span class="tutorial-arrow right">→</span>
+        <span class="tutorial-arrow down">↓</span>
+        <span class="tutorial-stick"></span>
+      </div>
+    </div>
+
+    <p>Отклоняй джойстик в любую сторону, чтобы управлять шаром.</p>
+    <p>Вверх — вперёд, вниз — назад, влево и вправо — повороты. Шар постоянно катится по трассе. Прыжков больше нет.</p>
+
+    <button id="btn-tutorial-continue" class="btn btn-primary">
+      НАЧАТЬ ИГРУ
+    </button>
+  </div>
+</div>
+
 
   </div>
 
