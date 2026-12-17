@@ -97,173 +97,163 @@ function seededRand(seed) {
   };
 }
 
+
 function buildLevel(id) {
   const worldIndex = Math.floor((id - 1) / 15);
-  const localIdx = (id - 1) % 15; // 0..14
-  const difficulty = (localIdx + 1) / 15; // 0.067..1.0
-  const isMilestone5 = (id % 5 === 0);
-  const isBoss15 = (id % 15 === 0);
+  const localIdx = (id - 1) % 15;
+  const difficulty = (localIdx + 1) / 15;
+  const isMilestone5 = id % 5 === 0;
+  const isBoss15 = id % 15 === 0;
   const rand = seededRand(id * 977 + 131);
 
   const worldNames = [
-    ["Облачный старт", "Зелёный мостик", "Первый трамплин", "Вращающийся брус", "Парящий архипелаг", "Узкий перешеек", "Ступени ветра", "Двойной полёт", "Маятник облаков", "Высотный рывок", "Извилистый путь", "Балки на высоте", "Каскад островов", "Небесный вираж", "Цитадель в облаках"],
-    ["Кромка магмы", "Огненный коридор", "Хрупкий настил", "Форсаж над лавой", "Каменный молот", "Трещины земли", "Жаркий подъём", "Мост испытаний", "Синхронный ритм", "Вулканический прыжок", "Огненные ленты", "Тяжёлые молоты", "Обсидиановый путь", "Лавовый шторм", "Сердце вулкана"],
-    ["Ледяной спуск", "Скользкий желоб", "Тонкий лёд", "Дрейф льдины", "Вершина инея", "Резкий зигзаг", "Холодный трамплин", "Ледяной коридор", "Скользящие плиты", "Снежный гребень", "Полярный вираж", "Хрупкий мороз", "Ледниковый каскад", "Морозная пропасть", "Корона ледника"],
-    ["Неоновый въезд", "Световые барьеры", "Фазовые плиты", "Кибер-мост", "Пульс мегаполиса", "Лазерный лабиринт", "Мерцающий путь", "Высотный неон", "Синхро-сектор", "Турбо-магистраль", "Квантовый прыжок", "Лазерный шторм", "Фазовый каскад", "Башня неона", "Ядро мегаполиса"]
+    ["Облачный старт", "Зелёный маршрут", "Первый вираж", "Вращающийся брус", "Парящий путь", "Узкий перешеек", "Ступени ветра", "Длинный поворот", "Маятник облаков", "Высотный рывок", "Извилистая дорога", "Балки на высоте", "Каскад островов", "Небесный вираж", "Цитадель в облаках"],
+    ["Кромка магмы", "Огненный коридор", "Хрупкий настил", "Форсаж над лавой", "Каменный молот", "Трещины земли", "Жаркий подъём", "Мост испытаний", "Синхронный ритм", "Огненные ленты", "Лавовые изгибы", "Тяжёлые молоты", "Обсидиановый путь", "Лавовый шторм", "Сердце вулкана"],
+    ["Ледяной спуск", "Скользкий желоб", "Тонкий лёд", "Дрейф льдины", "Вершина инея", "Резкий зигзаг", "Холодный маршрут", "Ледяной коридор", "Скользящие плиты", "Снежный гребень", "Полярный вираж", "Хрупкий мороз", "Ледниковый каскад", "Морозная пропасть", "Корона ледника"],
+    ["Неоновый въезд", "Световые барьеры", "Фазовые плиты", "Кибер-мост", "Пульс мегаполиса", "Лазерный лабиринт", "Мерцающий путь", "Высотный неон", "Синхро-сектор", "Турбо-магистраль", "Квантовый маршрут", "Лазерный шторм", "Фазовый каскад", "Башня неона", "Ядро мегаполиса"]
   ];
 
-  const name = worldNames[worldIndex][localIdx] || `Уровень ${id}`;
-  const segments = 14 + localIdx * 2 + (isBoss15 ? 4 : 0);
+  const name = worldNames[worldIndex][localIdx];
+  const segmentCount = 13 + localIdx * 2 + (isBoss15 ? 3 : 0);
 
   const platforms = [];
   const obstacles = [];
   const crystals = [];
   const checkpoints = [];
 
-  let curZ = 0;
-  let curY = 0;
-  let curX = 0;
+  const trackWidth = Math.max(
+    7.2,
+    10.5 - difficulty * 1.7 - (isMilestone5 ? 0.4 : 0)
+  );
 
-  // Starting platform
+  const segmentLength = 11.5;
+  const overlap = 0.45;
+
+  let curX = 0;
+  let curZ = 0;
+  let curveDirection = 1;
+
+  // Широкая стартовая площадка.
   platforms.push({
-    x: 0, y: 0, z: -8,
-    w: 7.5, h: 1.4, d: 18,
+    x: 0,
+    y: 0,
+    z: -8,
+    w: trackWidth + 1,
+    h: 1.4,
+    d: 18.5,
     kind: "normal"
   });
-  curZ = 1.5;
 
-  const cp1Idx = Math.floor(segments * 0.34);
-  const cp2Idx = Math.floor(segments * 0.68);
+  const cp1Idx = Math.floor(segmentCount * 0.34);
+  const cp2Idx = Math.floor(segmentCount * 0.68);
 
-  for (let i = 0; i < segments; i++) {
-    const gap = 0.12;
-    curZ += gap;
-
-    // Gentle lateral offset kept within reachable bounds
-    const deltaX = (rand() - 0.5) * 0.45;
-    curX = Math.max(-5.5, Math.min(5.5, curX + deltaX));
-
-    // Gentle elevation changes
-    const deltaY = (rand() - 0.5) * 0.16;
-    curY = Math.max(-2.5, Math.min(4.0, curY + deltaY));
-
-    const segLen = 9 + rand() * 5 + (isBoss15 ? 2 : 0);
-    const baseWidth = Math.max(4.4, 7.2 - difficulty * 2.1 - (isMilestone5 ? 0.5 : 0));
-
-    let kind = "normal";
-    let extra = {};
-
-    if (worldIndex === 0) {
-      if (i % 4 === 1 && segLen > 9.5) {
-        kind = "ramp";
-        extra = { slopeAngle: 0.14 };
-      } else if (i % 5 === 2 && i > 1) {
-        kind = "moving";
-        extra = { axis: "x", range: 2.2 + difficulty * 1.1, speed: 1.5 + difficulty * 0.9, phase: i * 1.1 };
-      }
-    } else if (worldIndex === 1) {
-      if (i % 4 === 1) {
-        kind = "boost";
-      } else if (i % 4 === 2 && i > 1) {
-        kind = "crumble";
-        extra = { crumbleDelay: 0.65, respawnDelay: 2.6 };
-      }
-    } else if (worldIndex === 2) {
-      kind = "ice";
-      if (i % 4 === 2 && i > 1) {
-        kind = "moving";
-        extra = { axis: "x", range: 2.4, speed: 1.7 + difficulty * 0.8, phase: i * 0.9 };
-      } else if (i % 5 === 3) {
-        kind = "ramp";
-        extra = { slopeAngle: 0.13 };
-      }
-    } else if (worldIndex === 3) {
-      if (i % 3 === 1 && i > 1) {
-        kind = "phase";
-        extra = { period: 2.8, duty: 0.62, phase: i * 0.85 };
-      } else if (i % 4 === 2) {
-        kind = "boost";
-      }
+  for (let i = 0; i < segmentCount; i++) {
+    // Плавные повороты без резких разрывов.
+    if (i % 3 === 0 && i > 0) {
+      curveDirection *= -1;
     }
 
-    kind = worldIndex === 2 ? "ice" : "normal";
-      extra = {};
+    const curveStrength = 0.35 + difficulty * 0.45;
+    const targetShift = curveDirection * curveStrength;
 
-    const centerZ = curZ + segLen * 0.5;
+    curX += targetShift + (rand() - 0.5) * 0.35;
+    curX = Math.max(-4.2, Math.min(4.2, curX));
+
+    // Высота трассы остаётся постоянной:
+    // никаких трамплинов и обязательных прыжков.
+    const centerZ = curZ + segmentLength / 2;
+
+    let kind = "normal";
+
+    if (worldIndex === 1 && i % 5 === 2) {
+      kind = "boost";
+    } else if (worldIndex === 2) {
+      kind = "ice";
+    } else if (worldIndex === 3 && i % 5 === 3) {
+      kind = "boost";
+    }
+
+    // Каждый следующий участок перекрывает предыдущий.
+    // Благодаря этому между секциями нет пропастей.
     platforms.push({
       x: Number(curX.toFixed(2)),
-      y: Number(curY.toFixed(2)),
+      y: 0,
       z: Number(centerZ.toFixed(2)),
-      w: Number(baseWidth.toFixed(2)),
-      h: 1.3,
-      d: Number(segLen.toFixed(2)),
-      kind,
-      ...extra
+      w: Number(trackWidth.toFixed(2)),
+      h: 1.4,
+      d: segmentLength + overlap,
+      kind
     });
 
-    // Place crystals along platform or gap
-    const crystalCount = (i % 2 === 0) ? 2 : 1;
+    // Кристаллы располагаются прямо над дорогой.
+    const crystalCount = i % 2 === 0 ? 2 : 1;
+
     for (let c = 0; c < crystalCount; c++) {
-      const cz = centerZ + (c === 0 ? -segLen * 0.2 : segLen * 0.2);
-      const cx = curX + (rand() - 0.5) * Math.max(0.5, baseWidth - 2.4);
+      const offsetZ = c === 0 ? -2.4 : 2.4;
+      const offsetX = (rand() - 0.5) * (trackWidth * 0.48);
+
       crystals.push({
-        x: Number(cx.toFixed(2)),
-        y: Number((curY + 1.55).toFixed(2)),
-        z: Number(cz.toFixed(2))
+        x: Number((curX + offsetX).toFixed(2)),
+        y: 1.55,
+        z: Number((centerZ + offsetZ).toFixed(2))
       });
     }
 
-    // Add obstacles on non-checkpoint segments
-    if (i !== cp1Idx && i !== cp2Idx && i > 0) {
-      if (worldIndex === 0 && (i % 3 === 0 || isBoss15)) {
+    // Контрольные точки на безопасных участках.
+    if (i === cp1Idx || i === cp2Idx) {
+      checkpoints.push({
+        x: Number(curX.toFixed(2)),
+        y: 0.7,
+        z: Number(centerZ.toFixed(2))
+      });
+    }
+
+    // Препятствия остаются на самой трассе.
+    // Их можно объехать джойстиком влево или вправо.
+    if (i > 1 && i !== cp1Idx && i !== cp2Idx) {
+      if (worldIndex === 0 && i % 4 === 2) {
         obstacles.push({
           type: "spinner",
           x: Number(curX.toFixed(2)),
-          y: Number((curY + 1.25).toFixed(2)),
+          y: 1.2,
           z: Number(centerZ.toFixed(2)),
-          length: Math.min(baseWidth - 0.8, 5.2),
-          speed: (1.6 + difficulty * 1.4) * (i % 2 === 0 ? 1 : -1),
+          length: Math.min(trackWidth - 1, 5.2),
+          speed: 1.7 + difficulty,
           phase: i * 0.7
         });
-      } else if (worldIndex === 1) {
-        if (i % 3 === 0) {
-          obstacles.push({
-            type: "fire",
-            x: Number(curX.toFixed(2)),
-            y: Number((curY + 0.75).toFixed(2)),
-            z: Number(centerZ.toFixed(2)),
-            w: Math.max(1.8, baseWidth * 0.45),
-            h: 0.4,
-            d: 2.2
-          });
-        } else if (i % 4 === 3 || isBoss15) {
-          obstacles.push({
-            type: "hammer",
-            x: Number(curX.toFixed(2)),
-            y: Number((curY + 3.4).toFixed(2)),
-            z: Number(centerZ.toFixed(2)),
-            swingAmp: 0.85 + difficulty * 0.35,
-            speed: 2.1 + difficulty * 1.1,
-            phase: i * 1.2
-          });
-        }
-      } else if (worldIndex === 2 && (i % 3 === 0 || isBoss15)) {
+      }
+
+      if (worldIndex === 1 && i % 4 === 2) {
+        obstacles.push({
+          type: "fire",
+          x: Number(curX.toFixed(2)),
+          y: 0.8,
+          z: Number(centerZ.toFixed(2)),
+          w: Math.max(1.8, trackWidth * 0.34),
+          h: 0.5,
+          d: 1.8
+        });
+      }
+
+      if (worldIndex === 2 && i % 4 === 2) {
         obstacles.push({
           type: "spinner",
           x: Number(curX.toFixed(2)),
-          y: Number((curY + 1.25).toFixed(2)),
+          y: 1.2,
           z: Number(centerZ.toFixed(2)),
-          length: Math.min(baseWidth - 0.9, 4.8),
-          speed: (1.8 + difficulty * 1.3) * (i % 2 === 0 ? 1 : -1),
+          length: Math.min(trackWidth - 1, 4.8),
+          speed: 2 + difficulty,
           phase: i * 0.5
         });
-      } else if (worldIndex === 3 && (i % 2 === 0 || isBoss15)) {
+      }
+
+      if (worldIndex === 3 && i % 4 === 2) {
         obstacles.push({
           type: "laser",
           x: Number(curX.toFixed(2)),
-          y: Number((curY + 1.15).toFixed(2)),
+          y: 1.2,
           z: Number(centerZ.toFixed(2)),
-          w: Math.max(2.2, baseWidth - 0.8),
+          w: trackWidth - 1,
           h: 1.1,
           d: 0.55,
           period: 2.4,
@@ -272,40 +262,37 @@ function buildLevel(id) {
       }
     }
 
-    if (i === cp1Idx || i === cp2Idx) {
-      checkpoints.push({
-        x: Number(curX.toFixed(2)),
-        y: Number((curY + 0.65).toFixed(2)),
-        z: Number(centerZ.toFixed(2))
-      });
-    }
-
-    curZ += segLen;
+    curZ += segmentLength - overlap;
   }
 
-  // Finish platform
-  const finishZ = curZ + 3.2;
+  // Финишная площадка также перекрывает последний участок.
+  const finishZ = curZ + 5.5;
+
   platforms.push({
     x: Number(curX.toFixed(2)),
-    y: Number(curY.toFixed(2)),
-    z: Number((finishZ + 4.5).toFixed(2)),
-    w: 8.5,
+    y: 0,
+    z: finishZ,
+    w: trackWidth + 1.5,
     h: 1.5,
-    d: 11,
+    d: 15,
     kind: "finish"
   });
 
   const totalCrystals = crystals.length;
   const crystalTarget = Math.max(1, Math.ceil(totalCrystals * 0.7));
-  const parTime = Number((14 + segments * 1.65 - localIdx * 0.25).toFixed(1));
+  const parTime = Number((20 + segmentCount * 1.8).toFixed(1));
 
   return {
     id,
     worldIndex,
     name,
     spawn: { x: 0, y: 1.5, z: -3 },
-    finish: { x: Number(curX.toFixed(2)), y: Number((curY + 0.75).toFixed(2)), z: Number((finishZ + 4.5).toFixed(2)) },
-    fallY: Math.min(-10, curY - 11),
+    finish: {
+      x: Number(curX.toFixed(2)),
+      y: 0.75,
+      z: finishZ
+    },
+    fallY: -12,
     platforms,
     obstacles,
     crystals,
@@ -314,5 +301,6 @@ function buildLevel(id) {
     parTime
   };
 }
+
 
 export const LEVELS = Array.from({ length: 60 }, (_, idx) => buildLevel(idx + 1));
