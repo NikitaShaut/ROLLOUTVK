@@ -62,7 +62,7 @@ export const WORLDS = [
     titleRu: "Неоновый город",
     subtitle: "Футуристичные магистрали, исчезающие секции, лазерные барьеры и неоновые тоннели.",
     levelRange: [46, 60],
-    skyTop: "#070615",
+    skyTop: " #070615",
     skyBottom: "#2e1065",
     fogColor: "#1e1b4b",
     fogNear: 34,
