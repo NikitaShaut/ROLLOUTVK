@@ -672,3 +672,137 @@ html, body, #app {
   font-weight: 900;
   box-shadow: 0 8px 24px rgba(37, 99, 235, 0.4);
 }
+
+/* ROLL OUT — 360 DEGREE JOYSTICK */
+
+.joystick {
+  position: absolute;
+  left: max(22px, env(safe-area-inset-left, 0px) + 22px);
+  bottom: max(22px, env(safe-area-inset-bottom, 0px) + 22px);
+  width: 154px;
+  height: 154px;
+  z-index: 8;
+  pointer-events: auto;
+  touch-action: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, rgba(38,65,91,.8), rgba(7,13,25,.86));
+  border: 1px solid rgba(186,230,253,.3);
+  box-shadow: 0 12px 36px rgba(0,0,0,.35), inset 0 0 25px rgba(56,189,248,.12);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.joystick-ring {
+  position: absolute;
+  inset: 12px;
+  border-radius: 50%;
+  border: 2px solid rgba(186,230,253,.25);
+  background: repeating-conic-gradient(
+    rgba(125,211,252,.08) 0deg 1deg,
+    transparent 1deg 45deg
+  );
+  pointer-events: none;
+}
+
+.joystick-thumb {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 32% 25%, #bae6fd, #38bdf8 48%, #2563eb);
+  border: 2px solid rgba(255,255,255,.65);
+  box-shadow: 0 5px 18px rgba(14,165,233,.55), inset 0 2px 5px rgba(255,255,255,.5);
+  pointer-events: none;
+}
+
+.joystick-label {
+  position: absolute;
+  color: rgba(224,242,254,.75);
+  font-size: 10px;
+  font-weight: 900;
+  pointer-events: none;
+}
+
+.joystick-up { top: 4px; }
+.joystick-down { bottom: 4px; }
+.joystick-left { left: 7px; font-size: 16px; }
+.joystick-right { right: 7px; font-size: 16px; }
+
+/* NEW CONTROL TUTORIAL */
+
+.tutorial-diagram {
+  display: flex;
+  justify-content: center;
+  margin: 20px 0;
+}
+
+.tutorial-joystick {
+  position: relative;
+  width: 142px;
+  height: 142px;
+  border-radius: 50%;
+  border: 2px solid rgba(125,211,252,.42);
+  background: radial-gradient(circle, rgba(56,189,248,.2), rgba(15,23,42,.92));
+  box-shadow: inset 0 0 24px rgba(56,189,248,.12), 0 8px 24px rgba(0,0,0,.25);
+}
+
+.tutorial-stick {
+  position: absolute;
+  width: 52px;
+  height: 52px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%,-50%);
+  border-radius: 50%;
+  background: linear-gradient(135deg,#bae6fd,#0284c7);
+  border: 2px solid rgba(255,255,255,.6);
+  box-shadow: 0 5px 18px rgba(14,165,233,.4);
+}
+
+.tutorial-arrow {
+  position: absolute;
+  color: #bae6fd;
+  font-size: 24px;
+  font-weight: 900;
+}
+
+.tutorial-arrow.up {
+  left: 50%;
+  top: 4px;
+  transform: translateX(-50%);
+}
+
+.tutorial-arrow.down {
+  left: 50%;
+  bottom: 4px;
+  transform: translateX(-50%);
+}
+
+.tutorial-arrow.left {
+  left: 7px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.tutorial-arrow.right {
+  right: 7px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+@media (max-width: 420px) {
+  .joystick {
+    width: 138px;
+    height: 138px;
+  }
+
+  .joystick-thumb {
+    width: 54px;
+    height: 54px;
+  }
+}

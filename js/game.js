@@ -29,18 +29,15 @@ export class RollOutGame {
       grounded: false,
       groundPlatform: null,
       wasGroundedPrev: false,
-      coyoteTimer: 0,
-      jumpConsumed: false,
       boostTimer: 0,
       lastImpact: 0.4
     };
 
     this.respawnPoint = { x: 0, y: 1.5, z: -3 };
 
-    this.controls = new Controls(
+      this.controls = new Controls(
       this.canvas,
       this.save,
-      () => this.audio.unlock(),
       () => {
         if (this.mode === "playing") this.pauseGame();
         else if (this.mode === "paused") this.resumeGame();
@@ -132,8 +129,6 @@ export class RollOutGame {
     this.ballState.vz = 0;
     this.ballState.grounded = false;
     this.ballState.groundPlatform = null;
-    this.ballState.coyoteTimer = 0;
-    this.ballState.jumpConsumed = false;
     this.ballState.boostTimer = 0;
   }
 
@@ -210,21 +205,14 @@ export class RollOutGame {
     if (this.mode === "playing") {
       this.elapsed += dt;
       this.controls.update(dt);
-      const jumpReq = this.controls.consumeJumpBuffer();
-
       const stepRes = this.physics.stepBall(
-        this.ballState,
-        this.currentLevel,
-        this.controls.steerAxis,
-        jumpReq,
-        dt,
-        this.elapsed
-      );
-
-      if (ballJumped(this.ballState)) {
-        this.audio.playJump();
-        this.renderer.spawnBurst({ x: this.ballState.x, y: this.ballState.y - BALL_RADIUS * 0.5, z: this.ballState.z }, "#e2e8f0", 8);
-      }
+      this.ballState,
+      this.currentLevel,
+      this.controls.moveX,
+      this.controls.moveZ,
+      dt,
+      this.elapsed
+    );
       if (stepRes.landed) {
         this.audio.playLand(this.ballState.lastImpact);
         this.renderer.spawnBurst({ x: this.ballState.x, y: this.ballState.y - BALL_RADIUS * 0.6, z: this.ballState.z }, "#cbd5e1", 7);
@@ -278,7 +266,7 @@ export class RollOutGame {
       );
 
       this.renderer.updateVisuals(this.ballState, this.currentLevel, this.elapsed, dt);
-      this.renderer.updateCamera(this.ballState, this.controls.steerAxis, dt, false);
+      this.renderer.updateCamera(this.ballState, this.controls.moveX, dt, false);
       this.ui.updateHud(this.currentLevel, this.collectedIndices.size, this.ballState.z, this.elapsed);
       } else {
         this.renderer.updateCamera(
@@ -293,10 +281,4 @@ export class RollOutGame {
         }
       }
 
-function ballJumped(state) {
-  if (state.jumpedThisStep) {
-    state.jumpedThisStep = false;
-    return true;
-  }
-  return false;
-}
+

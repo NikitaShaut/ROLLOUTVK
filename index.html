@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#090d16" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>ROLL OUT — 3D Arcade Platformer</title>
+  <title>ROLL OUT — 3D Rolling Tracks</title>
   <link rel="stylesheet" href="style.css" />
   <script type="importmap">
     {
@@ -47,8 +47,13 @@
       <div id="hud-toast" class="toast hidden"></div>
 
 
-    <div id="joystick" class="joystick">
+    <div id="joystick" class="joystick" aria-label="Управление движением">
+      <div class="joystick-ring"></div>
       <div id="joystick-thumb" class="joystick-thumb"></div>
+      <span class="joystick-label joystick-up">ВПЕРЁД</span>
+      <span class="joystick-label joystick-down">НАЗАД</span>
+      <span class="joystick-label joystick-left">←</span>
+      <span class="joystick-label joystick-right">→</span>
     </div>
 
     </div>
@@ -67,7 +72,7 @@
       </div>
 
       <div class="menu-center">
-        <div class="brand-sub">3D ARCADE PLATFORMER • 60 LEVELS</div>
+        <div class="brand-sub">3D ROLLING TRACKS • 60 LEVELS</div>
         <h1 class="brand-logo">ROLL <span>OUT</span></h1>
         <p id="menu-continue-label" class="continue-sub">Готов к запуску — Уровень 1</p>
 
@@ -186,27 +191,18 @@
     </div>
 
       <!-- CONTROLS TUTORIAL -->
-      <div id="tutorial-screen" class="screen modal-backdrop hidden">
-        <div class="modal-card controls-tutorial-card">
-          <div class="badge-win">ПЕРВЫЙ ЗАПУСК</div>
-          <h2>КАК УПРАВЛЯТЬ</h2>
-
-          <div class="tutorial-diagram">
-            <div class="tutorial-side">← ВЛЕВО</div>
-            <div class="tutorial-jump">JUMP</div>
-            <div class="tutorial-side">ВПРАВО →</div>
-          </div>
-
-          <p>Удерживай левую или правую половину экрана, чтобы двигаться.</p>
-          <p>Нажимай центральную кнопку, чтобы прыгать. Можно двигаться и прыгать одновременно.</p>
-
-          <div class="modal-actions">
-            <button id="btn-tutorial-continue" class="btn btn-primary">
-              ПОНЯТНО, ПОЕХАЛИ!
-            </button>
-          </div>
+      <div class="tutorial-diagram">
+        <div class="tutorial-joystick">
+          <span class="tutorial-arrow up">↑</span>
+          <span class="tutorial-arrow left">←</span>
+          <span class="tutorial-arrow right">→</span>
+          <span class="tutorial-arrow down">↓</span>
+          <span class="tutorial-stick"></span>
         </div>
       </div>
+
+<p>Отклоняй джойстик в любую сторону, чтобы управлять шаром.</p>
+<p>Вверх — вперёд, вниз — назад, влево и вправо — повороты. Шар постоянно катится по трассе. Прыжков больше нет.</p>
 
   </div>
 

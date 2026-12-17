@@ -136,15 +136,15 @@ function buildLevel(id) {
   const cp2Idx = Math.floor(segments * 0.68);
 
   for (let i = 0; i < segments; i++) {
-    const gap = (i === 0 ? 2.6 : 2.8 + difficulty * 1.4 + rand() * 0.7);
+    const gap = 0.12;
     curZ += gap;
 
     // Gentle lateral offset kept within reachable bounds
-    const deltaX = (rand() - 0.5) * (3.6 + difficulty * 2.2);
+    const deltaX = (rand() - 0.5) * 0.45;
     curX = Math.max(-5.5, Math.min(5.5, curX + deltaX));
 
     // Gentle elevation changes
-    const deltaY = (rand() - 0.45) * 1.3;
+    const deltaY = (rand() - 0.5) * 0.16;
     curY = Math.max(-2.5, Math.min(4.0, curY + deltaY));
 
     const segLen = 9 + rand() * 5 + (isBoss15 ? 2 : 0);
@@ -185,6 +185,9 @@ function buildLevel(id) {
         kind = "boost";
       }
     }
+
+    kind = worldIndex === 2 ? "ice" : "normal";
+      extra = {};
 
     const centerZ = curZ + segLen * 0.5;
     platforms.push({

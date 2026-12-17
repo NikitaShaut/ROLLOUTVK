@@ -1,134 +1,147 @@
 
 export class Controls {
-  constructor(canvas, saveManager, onJumpPress, onPausePress) {
+  constructor(canvas, saveManager, onPausePress) {
     this.canvas = canvas;
     this.saveManager = saveManager;
-    this.onJumpPress = onJumpPress;
     this.onPausePress = onPausePress;
 
-    this.keys = { left: false, right: false };
-    this.pointerDirections = new Map();
+    this.keys = {
+      left: false,
+      right: false,
+      forward: false,
+      back: false
+    };
 
-    this.steerAxis = 0;
-    this.jumpBufferTimer = 0;
+    this.moveX = 0;
+    this.moveZ = 0;
+    this.targetX = 0;
+    this.targetZ = 0;
+    this.pointerId = null;
 
     this.bindEvents();
   }
 
   bindEvents() {
     window.addEventListener("keydown", (e) => {
-      if (e.code === "ArrowLeft" || e.code === "KeyA") {
-        this.keys.left = true;
-        e.preventDefault();
-      } else if (e.code === "ArrowRight" || e.code === "KeyD") {
-        this.keys.right = true;
-        e.preventDefault();
-      } else if (e.code === "Space" || e.code === "KeyW" || e.code === "ArrowUp") {
-        e.preventDefault();
-        if (!e.repeat) this.triggerJump();
-      } else if (e.code === "Escape") {
+      if (e.code === "ArrowLeft" || e.code === "KeyA") this.keys.left = true;
+      else if (e.code === "ArrowRight" || e.code === "KeyD") this.keys.right = true;
+      else if (e.code === "ArrowUp" || e.code === "KeyW") this.keys.forward = true;
+      else if (e.code === "ArrowDown" || e.code === "KeyS") this.keys.back = true;
+      else if (e.code === "Escape") {
         if (!e.repeat && this.onPausePress) this.onPausePress();
+        return;
+      } else {
+        return;
       }
+
+      e.preventDefault();
     });
 
     window.addEventListener("keyup", (e) => {
-      if (e.code === "ArrowLeft" || e.code === "KeyA") {
-        this.keys.left = false;
-      } else if (e.code === "ArrowRight" || e.code === "KeyD") {
-        this.keys.right = false;
-      }
+      if (e.code === "ArrowLeft" || e.code === "KeyA") this.keys.left = false;
+      else if (e.code === "ArrowRight" || e.code === "KeyD") this.keys.right = false;
+      else if (e.code === "ArrowUp" || e.code === "KeyW") this.keys.forward = false;
+      else if (e.code === "ArrowDown" || e.code === "KeyS") this.keys.back = false;
     });
 
     window.addEventListener("blur", () => {
-      this.keys.left = false;
-      this.keys.right = false;
-      this.pointerDirections.clear();
+      Object.keys(this.keys).forEach(key => this.keys[key] = false);
+      this.pointerId = null;
+      this.setJoystick(0, 0);
+      this.resetThumb();
     });
 
-    this.bindDirectionZone("control-left", -1);
-    this.bindDirectionZone("control-right", 1);
+    this.joystick = document.getElementById("joystick");
+    this.thumb = document.getElementById("joystick-thumb");
 
-    const jumpBtn = document.getElementById("btn-jump");
+    if (!this.joystick || !this.thumb) return;
 
-    if (jumpBtn) {
-      jumpBtn.addEventListener("pointerdown", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        jumpBtn.setPointerCapture?.(e.pointerId);
-        jumpBtn.classList.add("pressed");
-        this.triggerJump();
-      });
-
-      const releaseJump = () => jumpBtn.classList.remove("pressed");
-
-      jumpBtn.addEventListener("pointerup", releaseJump);
-      jumpBtn.addEventListener("pointercancel", releaseJump);
-      jumpBtn.addEventListener("lostpointercapture", releaseJump);
-    }
-  }
-
-  bindDirectionZone(id, direction) {
-    const zone = document.getElementById(id);
-    if (!zone) return;
-
-    zone.addEventListener("pointerdown", (e) => {
+    this.joystick.addEventListener("pointerdown", (e) => {
       e.preventDefault();
-      zone.setPointerCapture?.(e.pointerId);
-      this.pointerDirections.set(e.pointerId, direction);
-      zone.classList.add("pressed");
+
+      if (this.pointerId !== null) return;
+
+      this.pointerId = e.pointerId;
+      this.joystick.setPointerCapture(e.pointerId);
+      this.updateJoystick(e);
+    });
+
+    this.joystick.addEventListener("pointermove", (e) => {
+      if (e.pointerId !== this.pointerId) return;
+      e.preventDefault();
+      this.updateJoystick(e);
     });
 
     const release = (e) => {
-      this.pointerDirections.delete(e.pointerId);
-      zone.classList.toggle(
-        "pressed",
-        [...this.pointerDirections.values()].includes(direction)
-      );
+      if (e.pointerId !== this.pointerId) return;
+
+      this.pointerId = null;
+      this.setJoystick(0, 0);
+      this.resetThumb();
     };
 
-    zone.addEventListener("pointerup", release);
-    zone.addEventListener("pointercancel", release);
-    zone.addEventListener("lostpointercapture", release);
+    this.joystick.addEventListener("pointerup", release);
+    this.joystick.addEventListener("pointercancel", release);
+    this.joystick.addEventListener("lostpointercapture", release);
   }
 
-  triggerJump() {
-    this.jumpBufferTimer = 0.16;
-    if (this.onJumpPress) this.onJumpPress();
-  }
+  updateJoystick(e) {
+    const rect = this.joystick.getBoundingClientRect();
 
-  consumeJumpBuffer() {
-    if (this.jumpBufferTimer > 0) {
-      this.jumpBufferTimer = 0;
-      return true;
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+
+    let dx = e.clientX - centerX;
+    let dy = e.clientY - centerY;
+
+    const radius = Math.min(rect.width, rect.height) * 0.34;
+    const distance = Math.hypot(dx, dy);
+
+    if (distance > radius) {
+      dx = dx / distance * radius;
+      dy = dy / distance * radius;
     }
-    return false;
+
+    this.setJoystick(dx / radius, -dy / radius);
+
+    this.thumb.style.transform =
+      `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+  }
+
+  setJoystick(x, z) {
+    this.targetX = Math.max(-1, Math.min(1, x));
+    this.targetZ = Math.max(-1, Math.min(1, z));
+  }
+
+  resetThumb() {
+    if (this.thumb) {
+      this.thumb.style.transform = "translate(-50%, -50%)";
+    }
   }
 
   update(dt) {
-    if (this.jumpBufferTimer > 0) {
-      this.jumpBufferTimer = Math.max(0, this.jumpBufferTimer - dt);
+    let keyX = (this.keys.right ? 1 : 0) - (this.keys.left ? 1 : 0);
+    let keyZ = (this.keys.forward ? 1 : 0) - (this.keys.back ? 1 : 0);
+
+    const keyLength = Math.hypot(keyX, keyZ);
+
+    if (keyLength > 1) {
+      keyX /= keyLength;
+      keyZ /= keyLength;
     }
 
-    let keyAxis = 0;
-    if (this.keys.left) keyAxis -= 1;
-    if (this.keys.right) keyAxis += 1;
+    const usingKeyboard = keyLength > 0;
 
-    let touchAxis = 0;
+    const targetX = usingKeyboard ? keyX : this.targetX;
+    const targetZ = usingKeyboard ? keyZ : this.targetZ;
 
-    for (const direction of this.pointerDirections.values()) {
-      touchAxis += direction;
-    }
+    const response = (Math.abs(targetX) + Math.abs(targetZ)) < 0.02 ? 10 : 16;
+    const blend = Math.min(1, response * dt);
 
-    touchAxis = Math.max(-1, Math.min(1, touchAxis));
+    this.moveX += (targetX - this.moveX) * blend;
+    this.moveZ += (targetZ - this.moveZ) * blend;
 
-    const targetAxis = -(keyAxis !== 0 ? keyAxis : touchAxis);
-    const response = targetAxis === 0 ? 12 : 20;
-
-    this.steerAxis +=
-      (targetAxis - this.steerAxis) * Math.min(1, response * dt);
-
-    if (targetAxis === 0 && Math.abs(this.steerAxis) < 0.01) {
-      this.steerAxis = 0;
-    }
+    if (Math.abs(this.moveX) < 0.01 && targetX === 0) this.moveX = 0;
+    if (Math.abs(this.moveZ) < 0.01 && targetZ === 0) this.moveZ = 0;
   }
 }
