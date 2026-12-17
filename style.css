@@ -778,3 +778,25 @@ html, body, #app {
     flex: 1;
   }
 }
+
+/* MOBILE SETTINGS TOUCH FIX */
+
+#settings-screen {
+  pointer-events: auto;
+  touch-action: pan-y;
+}
+
+#settings-screen .joystick-position-options,
+#settings-screen .joystick-position-btn {
+  position: relative;
+  z-index: 20;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#settings-screen .joystick-position-btn {
+  min-height: 44px;
+}
+
