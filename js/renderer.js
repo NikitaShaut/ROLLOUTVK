@@ -385,25 +385,44 @@ this.platformMeshes.set(p, mesh);
     this.dirLight.target.updateMatrixWorld();
   }
 
-  updateCamera(ballState, steerAxis, dt, isMenu = false) {
-    if (isMenu) {
-      const t = performance.now() * 0.0005;
-      this.camera.position.set(Math.sin(t) * 6.5, 4.2, -9.5);
-      this.camera.lookAt(0, 1.1, 1.5);
-      return;
-    }
-
-    const desiredX = ballState.x * 0.72 + steerAxis * 1.4;
-    const desiredY = ballState.y + 4.3;
-    const desiredZ = ballState.z - 7.8;
-
-    const smooth = 1 - Math.pow(0.0008, dt);
-    this.camera.position.x += (desiredX - this.camera.position.x) * smooth;
-    this.camera.position.y += (desiredY - this.camera.position.y) * smooth;
-    this.camera.position.z += (desiredZ - this.camera.position.z) * smooth;
-
-    this.camera.lookAt(ballState.x * 0.85, ballState.y + 0.7, ballState.z + 9.5);
+updateCamera(ballState, steerAxis, dt, isMenu = false) {
+  if (isMenu) {
+    const t = performance.now() * 0.0005;
+    this.camera.position.set(Math.sin(t) * 6.5, 4.2, -9.5);
+    this.camera.lookAt(0, 1.1, 1.5);
+    return;
   }
+
+  // Камера немного смещается в сторону движения.
+  const desiredX = ballState.x * 0.72 + steerAxis * 1.4;
+  const desiredY = ballState.y + 4.3;
+  const desiredZ = ballState.z - 8.2;
+
+  const smooth = 1 - Math.pow(0.0008, dt);
+
+  this.camera.position.x +=
+    (desiredX - this.camera.position.x) * smooth;
+
+  this.camera.position.y +=
+    (desiredY - this.camera.position.y) * smooth;
+
+  this.camera.position.z +=
+    (desiredZ - this.camera.position.z) * smooth;
+
+  // При ускорении вперёд камера смотрит дальше по трассе.
+  const lookAheadZ = Math.max(
+    6,
+    Math.min(14, 9.5 + (ballState.vz || 0) * 0.4)
+  );
+
+  const lookAheadX = ballState.x + (ballState.vx || 0) * 0.2;
+
+  this.camera.lookAt(
+    lookAheadX,
+    ballState.y + 0.7,
+    ballState.z + lookAheadZ
+  );
+}
 
   render() {
     this.gl.render(this.scene, this.camera);

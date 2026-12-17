@@ -581,45 +581,7 @@ html, body, #app {
 .win-notes { margin-top: 10px; font-size: 0.78rem; color: #cbd5e1; }
 
 
-/* NEW SPLIT-SCREEN CONTROLS */
-.control-zone {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 50%;
-  z-index: 1;
-  pointer-events: auto;
-  touch-action: none;
-  transition: background 0.12s ease;
-}
-
-.control-left {
-  left: 0;
-}
-
-.control-right {
-  right: 0;
-}
-
-.control-zone.pressed {
-  background: rgba(56, 189, 248, 0.09);
-}
-
-#btn-jump {
-  position: absolute;
-  z-index: 4;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  pointer-events: auto;
-  touch-action: none;
-}
-
-#btn-jump:active,
-#btn-jump.pressed {
-  transform: translate(-50%, -50%) scale(0.92);
-}
-
+/* HUD */
 .hud-top {
   position: relative;
   z-index: 5;
@@ -631,46 +593,12 @@ html, body, #app {
   pointer-events: auto;
 }
 
+/* CONTROLS TUTORIAL */
 .controls-tutorial-card p {
   color: #cbd5e1;
   font-size: 0.9rem;
   line-height: 1.5;
   margin-top: 12px;
-}
-
-.tutorial-diagram {
-  display: grid;
-  grid-template-columns: 1fr 76px 1fr;
-  align-items: center;
-  gap: 6px;
-  margin: 22px 0;
-}
-
-.tutorial-side {
-  min-height: 76px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgba(56, 189, 248, 0.45);
-  border-radius: 14px;
-  background: rgba(56, 189, 248, 0.12);
-  color: #bae6fd;
-  font-size: 0.72rem;
-  font-weight: 900;
-}
-
-.tutorial-jump {
-  width: 76px;
-  height: 76px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #0ea5e9, #6366f1);
-  color: white;
-  font-size: 0.8rem;
-  font-weight: 900;
-  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.4);
 }
 
 /* ROLL OUT — 360 DEGREE JOYSTICK */
