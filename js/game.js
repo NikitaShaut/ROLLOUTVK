@@ -99,7 +99,7 @@ export class RollOutGame {
 
     this.ui.showScreen("hud");
     this.ui.setHudVisible(true);
-    this.ui.updateHud(lvl, 0, this.ballState.z, 0);
+    this.ui.updateHud(lvl, 0, 0, 0);
 
     if (lvl.id === 1 && !this.save.data.hasSeenControlsTutorial) {
       this.mode = "tutorial";
@@ -130,6 +130,8 @@ export class RollOutGame {
     this.ballState.grounded = false;
     this.ballState.groundPlatform = null;
     this.ballState.boostTimer = 0;
+    this.ballState.heading = this.respawnPoint.heading || 0;
+    this.ballState.routeProgress = this.respawnPoint.progress || 0;
   }
 
   handleRespawn(reasonText) {
@@ -246,7 +248,13 @@ export class RollOutGame {
         const dSq = (this.ballState.x - cp.x) ** 2 + (this.ballState.z - cp.z) ** 2;
         if (dSq <= 2.3 ** 2 && Math.abs(this.ballState.y - cp.y) <= 2.5) {
           this.activatedCheckpoints.add(idx);
-          this.respawnPoint = { x: cp.x, y: cp.y + 1.1, z: cp.z };
+          this.respawnPoint = {
+            x: cp.x,
+            y: cp.y + 1.1,
+            z: cp.z,
+            heading: cp.heading || 0,
+            progress: cp.progress || 0
+          };
           this.renderer.markCheckpointActivated(idx);
           this.audio.playCheckpoint();
           this.ui.showToast("Контрольная точка активирована", 1200);

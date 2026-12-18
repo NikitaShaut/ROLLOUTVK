@@ -245,6 +245,7 @@ function buildLevel(id) {
 
     if (i === cp1Idx || i === cp2Idx) {
       checkpoints.push({
+        heading,
         x: Number(centerX.toFixed(2)),
         y: 0.7,
         z: Number(centerZ.toFixed(2)),

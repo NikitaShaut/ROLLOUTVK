@@ -206,8 +206,10 @@ export class PhysicsEngine {
       }
 
       if (obs.type === "spinner") {
-        const angle =
-          elapsed * (obs.speed || 2) + (obs.phase || 0);
+      const angle =
+        (obs.rotationY || 0) +
+        elapsed * (obs.speed || 2) +
+        (obs.phase || 0);
 
         const dx = ball.x - obs.x;
         const dz = ball.z - obs.z;

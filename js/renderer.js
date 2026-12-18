@@ -165,7 +165,13 @@ if (level.worldIndex === 0) {
       roughness: 0.2
     });
     this.finishRing = new THREE.Mesh(ringGeo, ringMat);
-    this.finishRing.position.set(level.finish.x, level.finish.y + 2.3, level.finish.z + 1.5);
+    const finishHeading = level.finish.heading || 0;
+
+    this.finishRing.position.set(
+      level.finish.x + Math.sin(finishHeading) * 1.5,
+      level.finish.y + 2.3,
+      level.finish.z + Math.cos(finishHeading) * 1.5
+    );
     this.finishRing.rotation.y = level.finish.heading || 0;
     this.levelGroup.add(this.finishRing);
 
@@ -176,6 +182,7 @@ if (level.worldIndex === 0) {
         const mat = new THREE.MeshStandardMaterial({ color: "#f43f5e", emissive: "#be123c", emissiveIntensity: 0.35 });
         const mesh = new THREE.Mesh(geo, mat);
         mesh.position.set(obs.x, obs.y, obs.z);
+        mesh.rotation.y = obs.rotationY || 0;
         mesh.castShadow = true;
         this.levelGroup.add(mesh);
         this.obstacleMeshes.push({ data: obs, mesh });
@@ -304,8 +311,10 @@ if (level.worldIndex === 0) {
     // Update obstacles
     for (const { data, mesh } of this.obstacleMeshes) {
       if (data.type === "spinner") {
-        mesh.rotation.y = elapsed * (data.speed || 2.0) + (data.phase || 0);
-      } else if (data.type === "hammer") {
+      mesh.rotation.y =
+        (data.rotationY || 0) +
+        elapsed * (data.speed || 2.0) +
+        (data.phase || 0);      } else if (data.type === "hammer") {
         mesh.rotation.z = Math.sin(elapsed * (data.speed || 2.2) + (data.phase || 0)) * (data.swingAmp || 0.9);
       } else if (data.type === "laser") {
         const period = data.period || 2.4;
