@@ -35,6 +35,7 @@ export class PhysicsEngine {
     }
   }
 
+
   findGround(ball, platforms) {
     let support = null;
     let highestTop = -Infinity;
@@ -42,11 +43,18 @@ export class PhysicsEngine {
     for (const p of platforms) {
       if (!p.active) continue;
 
+      const angle = p.heading || 0;
+      const dx = ball.x - p.x;
+      const dz = ball.z - p.z;
+
+      const localX = dx * Math.cos(angle) - dz * Math.sin(angle);
+      const localZ = dx * Math.sin(angle) + dz * Math.cos(angle);
+
       const insideX =
-        Math.abs(ball.x - p.x) <= p.w * 0.5 + BALL_RADIUS * 0.55;
+        Math.abs(localX) <= p.w * 0.5 + BALL_RADIUS * 0.55;
 
       const insideZ =
-        Math.abs(ball.z - p.z) <= p.d * 0.5 + BALL_RADIUS * 0.55;
+        Math.abs(localZ) <= p.d * 0.5 + BALL_RADIUS * 0.55;
 
       if (!insideX || !insideZ) continue;
 
@@ -65,6 +73,7 @@ export class PhysicsEngine {
 
     return support;
   }
+
 
   stepBall(ball, level, moveX, moveZ, dt, elapsed) {
     this.stepPlatformAnimations(level.platforms, elapsed);
@@ -90,9 +99,19 @@ export class PhysicsEngine {
 
       const acceleration = this.acceleration * (isIce ? 0.78 : 1);
 
-      // Управление по двум осям.
-      ball.vx -= moveX * acceleration * stepDt;
-      ball.vz += moveZ * acceleration * stepDt;
+      // Управление относительно направления текущей дороги.
+      const heading = previousPlatform?.heading || ball.heading || 0;
+
+      const sinH = Math.sin(heading);
+      const cosH = Math.cos(heading);
+
+      // Влево и вправо относительно трассы.
+      ball.vx -= moveX * acceleration * cosH * stepDt;
+      ball.vz += moveX * acceleration * sinH * stepDt;
+
+      // Вперёд и назад относительно трассы.
+      ball.vx += moveZ * acceleration * sinH * stepDt;
+      ball.vz += moveZ * acceleration * cosH * stepDt;
 
       // Инерция и торможение.
       const friction = wasGrounded
@@ -140,6 +159,21 @@ export class PhysicsEngine {
         ball.vy = 0;
         ball.grounded = true;
         ball.groundPlatform = support;
+
+        ball.heading = support.heading || 0;
+
+        const dx = ball.x - support.x;
+        const dz = ball.z - support.z;
+        const angle = support.heading || 0;
+
+        const localZ = dx * Math.sin(angle) + dz * Math.cos(angle);
+
+        ball.routeProgress =
+          (support.progressStart || 0) +
+          Math.min(
+            support.routeLength || 0,
+            Math.max(0, localZ + support.d * 0.5)
+          );
 
         if (!wasGrounded && impact > 2) {
           landed = true;

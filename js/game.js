@@ -254,8 +254,25 @@ export class RollOutGame {
       });
 
       // Finish check
-      const f = this.currentLevel.finish;
-      if (this.ballState.z >= f.z - 1.2 && Math.abs(this.ballState.x - f.x) <= 4.6 && this.ballState.y >= f.y - 2.5) {
+        const f = this.currentLevel.finish;
+        const finishHeading = f.heading || 0;
+
+        const finishDX = this.ballState.x - f.x;
+        const finishDZ = this.ballState.z - f.z;
+
+        const forwardDistance =
+          finishDX * Math.sin(finishHeading) +
+          finishDZ * Math.cos(finishHeading);
+
+        const sideDistance =
+          finishDX * Math.cos(finishHeading) -
+          finishDZ * Math.sin(finishHeading);
+
+        if (
+          forwardDistance >= -1.2 &&
+          Math.abs(sideDistance) <= 4.6 &&
+          this.ballState.y >= f.y - 2.5
+        ) {
         this.completeLevel();
       }
 
@@ -267,8 +284,12 @@ export class RollOutGame {
 
       this.renderer.updateVisuals(this.ballState, this.currentLevel, this.elapsed, dt);
       this.renderer.updateCamera(this.ballState, this.controls.moveX, dt, false);
-      this.ui.updateHud(this.currentLevel, this.collectedIndices.size, this.ballState.z, this.elapsed);
-      } else {
+        this.ui.updateHud(
+          this.currentLevel,
+          this.collectedIndices.size,
+          this.ballState.routeProgress || 0,
+          this.elapsed
+        );      } else {
         this.renderer.updateCamera(
           this.ballState,
           0,

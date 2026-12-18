@@ -55,8 +55,11 @@ export class UIManager {
     document.getElementById("hud-world-tag").textContent = world.code;
     document.getElementById("hud-crystals").textContent = `${collectedCount}/${level.crystals.length}`;
 
-    const totalDist = Math.max(10, level.finish.z - level.spawn.z);
-    const pct = Math.max(0, Math.min(100, Math.round(((ballZ - level.spawn.z) / totalDist) * 100)));
+    const totalDist = Math.max(10, level.totalRouteLength || 1);
+    const pct = Math.max(
+      0,
+      Math.min(100, Math.round((ballZ / totalDist) * 100))
+    );
     document.getElementById("hud-progress-fill").style.width = `${pct}%`;
     document.getElementById("hud-progress-pct").textContent = `${pct}%`;
 

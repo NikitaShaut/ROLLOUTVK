@@ -147,6 +147,7 @@ if (level.worldIndex === 0) {
       const mesh = createRoadVisual(p, world);
 
       mesh.position.set(p.x, p.y, p.z);
+      mesh.rotation.y = p.rotationY || 0;
       mesh.castShadow = true;
       mesh.receiveShadow = true;
 
@@ -165,6 +166,7 @@ if (level.worldIndex === 0) {
     });
     this.finishRing = new THREE.Mesh(ringGeo, ringMat);
     this.finishRing.position.set(level.finish.x, level.finish.y + 2.3, level.finish.z + 1.5);
+    this.finishRing.rotation.y = level.finish.heading || 0;
     this.levelGroup.add(this.finishRing);
 
     // Obstacles
@@ -344,6 +346,7 @@ if (level.worldIndex === 0) {
     this.dirLight.target.updateMatrixWorld();
   }
 
+
 updateCamera(ballState, steerAxis, dt, isMenu = false) {
   if (isMenu) {
     const t = performance.now() * 0.0005;
@@ -352,11 +355,17 @@ updateCamera(ballState, steerAxis, dt, isMenu = false) {
     return;
   }
 
-  // Камера немного смещается в сторону движения.
-  const desiredX = ballState.x * 0.72 + steerAxis * 1.4;
-  const desiredY = ballState.y + 4.3;
-  const desiredZ = ballState.z - 8.2;
+  const heading = ballState.heading || 0;
+  const sinH = Math.sin(heading);
+  const cosH = Math.cos(heading);
 
+  const desiredX =
+    ballState.x - sinH * 8.2 + cosH * steerAxis * 1.2;
+
+  const desiredZ =
+    ballState.z - cosH * 8.2 - sinH * steerAxis * 1.2;
+
+  const desiredY = ballState.y + 4.3;
   const smooth = 1 - Math.pow(0.0008, dt);
 
   this.camera.position.x +=
@@ -368,20 +377,19 @@ updateCamera(ballState, steerAxis, dt, isMenu = false) {
   this.camera.position.z +=
     (desiredZ - this.camera.position.z) * smooth;
 
-  // При ускорении вперёд камера смотрит дальше по трассе.
-  const lookAheadZ = Math.max(
-    6,
-    Math.min(14, 9.5 + (ballState.vz || 0) * 0.4)
-  );
+  const lookX =
+    ballState.x + sinH * 9.5 + (ballState.vx || 0) * 0.2;
 
-  const lookAheadX = ballState.x + (ballState.vx || 0) * 0.2;
+  const lookZ =
+    ballState.z + cosH * 9.5 + (ballState.vz || 0) * 0.2;
 
   this.camera.lookAt(
-    lookAheadX,
+    lookX,
     ballState.y + 0.7,
-    ballState.z + lookAheadZ
+    lookZ
   );
 }
+
 
   render() {
     this.gl.render(this.scene, this.camera);

@@ -98,6 +98,7 @@ function seededRand(seed) {
 }
 
 
+
 function buildLevel(id) {
   const worldIndex = Math.floor((id - 1) / 15);
   const localIdx = (id - 1) % 15;
@@ -127,40 +128,73 @@ function buildLevel(id) {
   );
 
   const segmentLength = 11.5;
-  const overlap = 0.45;
+  const overlap = 1.2;
 
-  let curX = 0;
-  let curZ = 0;
+  // Направление трассы: 0 = вперёд, затем повороты по 90 градусов.
+  let heading = 0;
+  let currentX = 0;
+  let currentZ = 0;
+  let routeDistance = 0;
+  let turnCount = 0;
 
-  // Широкая стартовая площадка.
-  platforms.push({
+  const forwardX = () => Math.sin(heading);
+  const forwardZ = () => Math.cos(heading);
+
+  const addPlatform = (data) => {
+    platforms.push({
+      y: 0,
+      h: 1.4,
+      kind: "normal",
+      ...data
+    });
+  };
+
+  // Стартовая площадка.
+  addPlatform({
     x: 0,
-    y: 0,
     z: -8,
     w: trackWidth + 1,
-    h: 1.4,
     d: 18.5,
-    kind: "normal"
+    heading: 0,
+    rotationY: 0,
+    progressStart: 0,
+    routeLength: 0
   });
 
   const cp1Idx = Math.floor(segmentCount * 0.34);
   const cp2Idx = Math.floor(segmentCount * 0.68);
 
+  // Сколько прямых секций проезжаем до следующего поворота.
+  const straightLength = Math.max(3, 5 - Math.floor(difficulty * 2));
+
   for (let i = 0; i < segmentCount; i++) {
-   // Выраженные длинные повороты трассы.
-      const turnAmplitude = 7 + difficulty * 2.5;
-      const turnWave = Math.sin(i * 0.48 + id * 0.17);
-      const targetX = turnWave * turnAmplitude;
+    // Через несколько секций строим полноценный угол 90°.
+    if (i > 0 && i % straightLength === 0) {
+      // Широкая квадратная площадка в углу.
+      addPlatform({
+        x: Number(currentX.toFixed(2)),
+        z: Number(currentZ.toFixed(2)),
+        w: trackWidth + 1.2,
+        d: trackWidth + 1.2,
+        heading,
+        rotationY: heading,
+        progressStart: routeDistance,
+        routeLength: 0,
+        isCorner: true
+      });
 
-      curX += (targetX - curX) * 0.48;
-      curX += (rand() - 0.5) * 0.08;
-      curX = Math.max(-8.5, Math.min(8.5, curX));
+      // Направление поворотов чередуется.
+      const turnDirection = ((turnCount + id) % 2 === 0) ? 1 : -1;
+      heading += turnDirection * Math.PI / 2;
+      turnCount++;
+    }
 
-    // Высота трассы остаётся постоянной:
-    // никаких трамплинов и обязательных прыжков.
-    const centerZ = curZ + segmentLength / 2;
+    const fx = forwardX();
+    const fz = forwardZ();
 
-    // Чередование широких и узких участков.
+    const centerX = currentX + fx * segmentLength * 0.5;
+    const centerZ = currentZ + fz * segmentLength * 0.5;
+
     let localWidth = trackWidth;
 
     if (i % 6 === 3 || i % 7 === 5) {
@@ -183,109 +217,118 @@ function buildLevel(id) {
       kind = "boost";
     }
 
-    // Каждый следующий участок перекрывает предыдущий.
-    // Благодаря этому между секциями нет пропастей.
-    platforms.push({
-      x: Number(curX.toFixed(2)),
-      y: 0,
+    addPlatform({
+      x: Number(centerX.toFixed(2)),
       z: Number(centerZ.toFixed(2)),
       w: Number(localWidth.toFixed(2)),
-      h: 1.4,
       d: segmentLength + overlap,
-      kind
+      kind,
+      heading,
+      rotationY: heading,
+      progressStart: routeDistance,
+      routeLength: segmentLength
     });
 
-    // Кристаллы располагаются прямо над дорогой.
+    // Кристаллы размещаются в локальных координатах дороги.
     const crystalCount = i % 2 === 0 ? 2 : 1;
 
     for (let c = 0; c < crystalCount; c++) {
+      const offsetX = (rand() - 0.5) * localWidth * 0.42;
       const offsetZ = c === 0 ? -2.4 : 2.4;
-      const offsetX = (rand() - 0.5) * (localWidth * 0.42);
 
       crystals.push({
-        x: Number((curX + offsetX).toFixed(2)),
+        x: Number((centerX + Math.cos(heading) * offsetX + Math.sin(heading) * offsetZ).toFixed(2)),
         y: 1.55,
-        z: Number((centerZ + offsetZ).toFixed(2))
+        z: Number((centerZ - Math.sin(heading) * offsetX + Math.cos(heading) * offsetZ).toFixed(2))
       });
     }
 
-    // Контрольные точки на безопасных участках.
     if (i === cp1Idx || i === cp2Idx) {
       checkpoints.push({
-        x: Number(curX.toFixed(2)),
+        x: Number(centerX.toFixed(2)),
         y: 0.7,
-        z: Number(centerZ.toFixed(2))
+        z: Number(centerZ.toFixed(2)),
+        progress: routeDistance + segmentLength * 0.5
       });
     }
 
-    // Препятствия остаются на самой трассе.
-    // Их можно объехать джойстиком влево или вправо.
+    // Препятствия располагаются только на прямых участках.
     if (i > 1 && i !== cp1Idx && i !== cp2Idx) {
       if (worldIndex === 0 && i % 4 === 2) {
         obstacles.push({
           type: "spinner",
-          x: Number(curX.toFixed(2)),
+          x: Number(centerX.toFixed(2)),
           y: 1.2,
           z: Number(centerZ.toFixed(2)),
           length: Math.min(localWidth - 1, 5.2),
           speed: 1.7 + difficulty,
-          phase: i * 0.7
+          phase: i * 0.7,
+          rotationY: heading
         });
       }
 
       if (worldIndex === 1 && i % 4 === 2) {
         obstacles.push({
           type: "fire",
-          x: Number(curX.toFixed(2)),
+          x: Number(centerX.toFixed(2)),
           y: 0.8,
           z: Number(centerZ.toFixed(2)),
           w: Math.max(1.8, localWidth * 0.34),
           h: 0.5,
-          d: 1.8
+          d: 1.8,
+          rotationY: heading
         });
       }
 
       if (worldIndex === 2 && i % 4 === 2) {
         obstacles.push({
           type: "spinner",
-          x: Number(curX.toFixed(2)),
+          x: Number(centerX.toFixed(2)),
           y: 1.2,
           z: Number(centerZ.toFixed(2)),
           length: Math.min(localWidth - 1, 4.8),
           speed: 2 + difficulty,
-          phase: i * 0.5
+          phase: i * 0.5,
+          rotationY: heading
         });
       }
 
       if (worldIndex === 3 && i % 4 === 2) {
         obstacles.push({
           type: "laser",
-          x: Number(curX.toFixed(2)),
+          x: Number(centerX.toFixed(2)),
           y: 1.2,
           z: Number(centerZ.toFixed(2)),
           w: localWidth - 1,
           h: 1.1,
           d: 0.55,
           period: 2.4,
-          phase: i * 0.9
+          phase: i * 0.9,
+          rotationY: heading
         });
       }
     }
 
-    curZ += segmentLength - overlap;
+    currentX += fx * segmentLength;
+    currentZ += fz * segmentLength;
+    routeDistance += segmentLength;
   }
 
-  // Финишная площадка также перекрывает последний участок.
-  const finishZ = curZ + 5.5;
+  // Последняя широкая площадка и финиш.
+  const finishX = currentX + forwardX() * 7.5;
+  const finishZ = currentZ + forwardZ() * 7.5;
 
-  platforms.push({
-    x: Number(curX.toFixed(2)),
-    y: 0,
-    z: finishZ,
+  addPlatform({
+    x: Number(finishX.toFixed(2)),
+    z: Number(finishZ.toFixed(2)),
     w: trackWidth + 1.5,
-    h: 1.5,
     d: 15,
-    kind: "finish"
+    h: 1.5,
+    kind: "finish",
+    heading,
+    rotationY: heading,
+    progressStart: routeDistance,
+    routeLength: 7.5
   });
 
   const totalCrystals = crystals.length;
@@ -296,12 +339,14 @@ function buildLevel(id) {
     id,
     worldIndex,
     name,
-    spawn: { x: 0, y: 1.5, z: -3 },
+    spawn: { x: 0, y: 1.5, z: -3, progress: 0 },
     finish: {
-      x: Number(curX.toFixed(2)),
+      x: Number(finishX.toFixed(2)),
       y: 0.75,
-      z: finishZ
+      z: Number(finishZ.toFixed(2)),
+      heading
     },
+    totalRouteLength: routeDistance + 7.5,
     fallY: -12,
     platforms,
     obstacles,
@@ -311,6 +356,7 @@ function buildLevel(id) {
     parTime
   };
 }
+
 
 
 export const LEVELS = Array.from({ length: 60 }, (_, idx) => buildLevel(idx + 1));
