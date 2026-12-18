@@ -149,6 +149,153 @@ function createIslandTop(width, depth, height) {
 }
 
 
+export function createRoadVisual(platform, world) {
+  const group = new THREE.Group();
+
+  const colors = {
+    normal: world.platformMain,
+    boost: "#55c878",
+    ice: "#8bd5e8",
+    crumble: "#d99a55",
+    phase: "#a77be8",
+    finish: "#f0c46e"
+  };
+
+  const topColor = colors[platform.kind] || world.platformMain;
+
+  const topMat = new THREE.MeshStandardMaterial({
+    color: topColor,
+    roughness: platform.kind === "ice" ? 0.2 : 0.72,
+    metalness: platform.kind === "ice" ? 0.3 : 0.08,
+    flatShading: true
+  });
+
+  const sideMat = mat(world.platformSide);
+  const curbMat = mat(
+    platform.kind === "ice" ? "#dff7ff" : "#e4d4b5"
+  );
+
+  // Скруглённая форма дорожного полотна.
+  const shape = new THREE.Shape();
+  const w = platform.w * 0.5;
+  const d = platform.d * 0.5;
+  const r = Math.min(0.45, w * 0.12, d * 0.12);
+
+  shape.moveTo(-w + r, -d);
+  shape.lineTo(w - r, -d);
+  shape.quadraticCurveTo(w, -d, w, -d + r);
+  shape.lineTo(w, d - r);
+  shape.quadraticCurveTo(w, d, w - r, d);
+  shape.lineTo(-w + r, d);
+  shape.quadraticCurveTo(-w, d, -w, d - r);
+  shape.lineTo(-w, -d + r);
+  shape.quadraticCurveTo(-w, -d, -w + r, -d);
+
+  const roadGeometry = new THREE.ExtrudeGeometry(shape, {
+    depth: platform.h,
+    bevelEnabled: true,
+    bevelSegments: 2,
+    steps: 1,
+    bevelSize: 0.1,
+    bevelThickness: 0.07,
+    curveSegments: 5
+  });
+
+  roadGeometry.rotateX(-Math.PI / 2);
+  roadGeometry.translate(0, -platform.h * 0.5, 0);
+
+  const road = new THREE.Mesh(roadGeometry, topMat);
+  road.castShadow = true;
+  road.receiveShadow = true;
+  group.add(road);
+
+  // Тёмная массивная нижняя часть дороги.
+  const foundation = new THREE.Mesh(
+    new THREE.BoxGeometry(
+      platform.w * 1.025,
+      platform.h * 0.65,
+      platform.d * 0.98
+    ),
+    sideMat
+  );
+
+  foundation.position.y = -platform.h * 0.72;
+  foundation.castShadow = true;
+  foundation.receiveShadow = true;
+  group.add(foundation);
+
+  // Невысокие боковые борта.
+  const curbGeometry = new THREE.BoxGeometry(
+    0.3,
+    0.42,
+    platform.d * 0.96
+  );
+
+  for (const side of [-1, 1]) {
+    const curb = new THREE.Mesh(curbGeometry, curbMat);
+
+    curb.position.set(
+      side * (platform.w * 0.5 - 0.15),
+      0.24,
+      0
+    );
+
+    curb.castShadow = true;
+    curb.receiveShadow = true;
+    group.add(curb);
+  }
+
+  // Прерывистая центральная разметка.
+  const stripeMat = new THREE.MeshStandardMaterial({
+    color: "#f8f2d8",
+    roughness: 0.7
+  });
+
+  const stripeCount = Math.max(2, Math.floor(platform.d / 4));
+
+  for (let i = 0; i < stripeCount; i++) {
+    const stripe = new THREE.Mesh(
+      new THREE.BoxGeometry(0.09, 0.025, 1.35),
+      stripeMat
+    );
+
+    stripe.position.set(
+      0,
+      platform.h * 0.5 + 0.025,
+      -platform.d * 0.5 + (i + 0.5) * (platform.d / stripeCount)
+    );
+
+    group.add(stripe);
+  }
+
+  // Дополнительные световые вставки на специальных участках.
+  if (platform.kind === "boost" || platform.kind === "ice") {
+    const accentMat = new THREE.MeshStandardMaterial({
+      color: platform.kind === "boost" ? "#bbf7d0" : "#e0f7ff",
+      emissive: platform.kind === "boost" ? "#16a34a" : "#38bdf8",
+      emissiveIntensity: 0.35
+    });
+
+    for (const side of [-1, 1]) {
+      const strip = new THREE.Mesh(
+        new THREE.BoxGeometry(0.12, 0.035, platform.d * 0.75),
+        accentMat
+      );
+
+      strip.position.set(
+        side * (platform.w * 0.5 - 0.55),
+        platform.h * 0.5 + 0.035,
+        0
+      );
+
+      group.add(strip);
+    }
+  }
+
+  return group;
+}
+
+
 export function createPlatformVisual(platform, world) {
   const group = new THREE.Group();
   const random = seeded(

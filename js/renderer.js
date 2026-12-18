@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { WORLDS, BALL_SKINS } from "./levelData.js";
 import { BALL_RADIUS } from "./physics.js";
-import { createPlatformVisual, createSkyBackdrop } from "./lowPolyVisuals.js";
+import { createPlatformVisual, createRoadVisual, createSkyBackdrop } from "./lowPolyVisuals.js";
 
 export class GameRenderer {
   constructor(canvas, saveManager) {
@@ -141,60 +141,19 @@ if (level.worldIndex === 0) {
     this.levelGroup.add(mesh);
   }
 }
-    // Platforms
+
+    // Platforms — unified 3D road system
     for (const p of level.platforms) {
-     let mesh;
+      const mesh = createRoadVisual(p, world);
 
-if (level.worldIndex === 0) {
-  mesh = createPlatformVisual(p, world);
-} else {
-  const geo = new THREE.BoxGeometry(p.w, p.h, p.d);
+      mesh.position.set(p.x, p.y, p.z);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
 
-  let color = world.platformMain;
-  let emissive = "#000000";
-  let emissiveIntensity = 0;
-
-  if (p.kind === "boost") {
-    color = "#22c55e";
-    emissive = "#16a34a";
-    emissiveIntensity = 0.45;
-  } else if (p.kind === "crumble") {
-    color = "#d97706";
-    emissive = "#92400e";
-    emissiveIntensity = 0.2;
-  } else if (p.kind === "phase") {
-    color = "#a855f7";
-    emissive = "#7e22ce";
-    emissiveIntensity = 0.4;
-  } else if (p.kind === "finish") {
-    color = "#f59e0b";
-    emissive = "#d97706";
-    emissiveIntensity = 0.35;
-  }
-
-  const mat = new THREE.MeshStandardMaterial({
-    color,
-    emissive,
-    emissiveIntensity,
-    roughness: p.kind === "ice" ? 0.12 : 0.45,
-    metalness: p.kind === "ice" ? 0.35 : 0.15
-  });
-
-  mesh = new THREE.Mesh(geo, mat);
-}
-
-mesh.position.set(p.x, p.y, p.z);
-
-if (p.kind === "ramp") {
-  mesh.rotation.x = -(p.slopeAngle || 0.13);
-}
-
-mesh.castShadow = true;
-mesh.receiveShadow = true;
-
-this.levelGroup.add(mesh);
-this.platformMeshes.set(p, mesh);
+      this.levelGroup.add(mesh);
+      this.platformMeshes.set(p, mesh);
     }
+
 
     // Finish portal ring
     const ringGeo = new THREE.TorusGeometry(2.3, 0.18, 12, 32);
