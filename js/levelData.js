@@ -131,7 +131,6 @@ function buildLevel(id) {
 
   let curX = 0;
   let curZ = 0;
-  let curveDirection = 1;
 
   // Широкая стартовая площадка.
   platforms.push({
@@ -148,20 +147,31 @@ function buildLevel(id) {
   const cp2Idx = Math.floor(segmentCount * 0.68);
 
   for (let i = 0; i < segmentCount; i++) {
-    // Плавные повороты без резких разрывов.
-    if (i % 3 === 0 && i > 0) {
-      curveDirection *= -1;
-    }
+    // Плавная извилистая траектория.
+      const turnAmplitude = 2.4 + difficulty * 1.8;
+      const turnWave = Math.sin(i * 0.38 + id * 0.17);
+      const targetX = turnWave * turnAmplitude;
 
-    const curveStrength = 0.35 + difficulty * 0.45;
-    const targetShift = curveDirection * curveStrength;
-
-    curX += targetShift + (rand() - 0.5) * 0.35;
-    curX = Math.max(-4.2, Math.min(4.2, curX));
+      curX += (targetX - curX) * 0.38;
+      curX += (rand() - 0.5) * 0.12;
+      curX = Math.max(-4.8, Math.min(4.8, curX));
 
     // Высота трассы остаётся постоянной:
     // никаких трамплинов и обязательных прыжков.
     const centerZ = curZ + segmentLength / 2;
+
+    // Чередование широких и узких участков.
+    let localWidth = trackWidth;
+
+    if (i % 6 === 3 || i % 7 === 5) {
+      localWidth -= 0.8 + difficulty * 0.45;
+    }
+
+    if (i % 9 === 7) {
+      localWidth += 0.65;
+    }
+
+    localWidth = Math.max(6.2, Math.min(trackWidth + 0.65, localWidth));
 
     let kind = "normal";
 
@@ -179,7 +189,7 @@ function buildLevel(id) {
       x: Number(curX.toFixed(2)),
       y: 0,
       z: Number(centerZ.toFixed(2)),
-      w: Number(trackWidth.toFixed(2)),
+      w: Number(localWidth.toFixed(2)),
       h: 1.4,
       d: segmentLength + overlap,
       kind
@@ -190,7 +200,7 @@ function buildLevel(id) {
 
     for (let c = 0; c < crystalCount; c++) {
       const offsetZ = c === 0 ? -2.4 : 2.4;
-      const offsetX = (rand() - 0.5) * (trackWidth * 0.48);
+      const offsetX = (rand() - 0.5) * (localWidth * 0.42);
 
       crystals.push({
         x: Number((curX + offsetX).toFixed(2)),
@@ -217,7 +227,7 @@ function buildLevel(id) {
           x: Number(curX.toFixed(2)),
           y: 1.2,
           z: Number(centerZ.toFixed(2)),
-          length: Math.min(trackWidth - 1, 5.2),
+          length: Math.min(localWidth - 1, 5.2),
           speed: 1.7 + difficulty,
           phase: i * 0.7
         });
@@ -229,7 +239,7 @@ function buildLevel(id) {
           x: Number(curX.toFixed(2)),
           y: 0.8,
           z: Number(centerZ.toFixed(2)),
-          w: Math.max(1.8, trackWidth * 0.34),
+          w: Math.max(1.8, localWidth * 0.34),
           h: 0.5,
           d: 1.8
         });
@@ -241,7 +251,7 @@ function buildLevel(id) {
           x: Number(curX.toFixed(2)),
           y: 1.2,
           z: Number(centerZ.toFixed(2)),
-          length: Math.min(trackWidth - 1, 4.8),
+          length: Math.min(localWidth - 1, 4.8),
           speed: 2 + difficulty,
           phase: i * 0.5
         });
@@ -253,7 +263,7 @@ function buildLevel(id) {
           x: Number(curX.toFixed(2)),
           y: 1.2,
           z: Number(centerZ.toFixed(2)),
-          w: trackWidth - 1,
+          w: localWidth - 1,
           h: 1.1,
           d: 0.55,
           period: 2.4,
