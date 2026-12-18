@@ -195,29 +195,30 @@ export class UIManager {
   }
 
 
-renderSettingsScreen() {
-  const s = this.save.data.settings;
-  const mSlider = document.getElementById("slider-music");
-  const sSlider = document.getElementById("slider-sfx");
-  const sensSlider = document.getElementById("slider-sens");
 
-  mSlider.value = Math.round(s.musicVolume * 100);
-  sSlider.value = Math.round(s.sfxVolume * 100);
-  sensSlider.value = Math.round(s.sensitivity * 100);
+  renderSettingsScreen() {
+    const s = this.save.data.settings;
+    const mSlider = document.getElementById("slider-music");
+    const sSlider = document.getElementById("slider-sfx");
+    const sensSlider = document.getElementById("slider-sens");
 
-  document.getElementById("val-music").textContent = `${mSlider.value}%`;
-  document.getElementById("val-sfx").textContent = `${sSlider.value}%`;
-  document.getElementById("val-sens").textContent = `${sensSlider.value}%`;
+    mSlider.value = Math.round(s.musicVolume * 100);
+    sSlider.value = Math.round(s.sfxVolume * 100);
+    sensSlider.value = Math.round(s.sensitivity * 100);
 
-  const joystickPosition = s.joystickPosition || "left";
+    document.getElementById("val-music").textContent = `${mSlider.value}%`;
+    document.getElementById("val-sfx").textContent = `${sSlider.value}%`;
+    document.getElementById("val-sens").textContent = `${sensSlider.value}%`;
 
-  document.querySelectorAll(".joystick-position-btn").forEach((btn) => {
-    btn.classList.toggle(
-      "active",
-      btn.dataset.joystickPosition === joystickPosition
-    );
-  });
-}
+    const joystickPosition = s.joystickPosition || "left";
+
+    document.querySelectorAll(".joystick-position-btn").forEach((btn) => {
+      btn.classList.toggle(
+        "active",
+        btn.dataset.joystickPosition === joystickPosition
+      );
+    });
+  }
 
 
   showVictory(level, stats, earnedStars, notes) {
