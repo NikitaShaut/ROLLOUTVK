@@ -147,14 +147,14 @@ function buildLevel(id) {
   const cp2Idx = Math.floor(segmentCount * 0.68);
 
   for (let i = 0; i < segmentCount; i++) {
-    // Плавная извилистая траектория.
-      const turnAmplitude = 2.4 + difficulty * 1.8;
-      const turnWave = Math.sin(i * 0.38 + id * 0.17);
+   // Выраженные длинные повороты трассы.
+      const turnAmplitude = 7 + difficulty * 2.5;
+      const turnWave = Math.sin(i * 0.48 + id * 0.17);
       const targetX = turnWave * turnAmplitude;
 
-      curX += (targetX - curX) * 0.38;
-      curX += (rand() - 0.5) * 0.12;
-      curX = Math.max(-4.8, Math.min(4.8, curX));
+      curX += (targetX - curX) * 0.48;
+      curX += (rand() - 0.5) * 0.08;
+      curX = Math.max(-8.5, Math.min(8.5, curX));
 
     // Высота трассы остаётся постоянной:
     // никаких трамплинов и обязательных прыжков.
