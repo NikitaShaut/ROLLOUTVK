@@ -194,53 +194,31 @@ export class UIManager {
     });
   }
 
-  renderSettingsScreen() {
-    const s = this.save.data.settings;
-    const mSlider = document.getElementById("slider-music");
-    const sSlider = document.getElementById("slider-sfx");
-    const sensSlider = document.getElementById("slider-sens");
 
-    mSlider.value = Math.round(s.musicVolume * 100);
-    sSlider.value = Math.round(s.sfxVolume * 100);
-    sensSlider.value = Math.round(s.sensitivity * 100);
+renderSettingsScreen() {
+  const s = this.save.data.settings;
+  const mSlider = document.getElementById("slider-music");
+  const sSlider = document.getElementById("slider-sfx");
+  const sensSlider = document.getElementById("slider-sens");
 
-    document.getElementById("val-music").textContent = `${mSlider.value}%`;
-    document.getElementById("val-sfx").textContent = `${sSlider.value}%`;
-    document.getElementById("val-sens").textContent = `${sensSlider.value}%`;
-    const joystickPosition = s.joystickPosition || "left";
+  mSlider.value = Math.round(s.musicVolume * 100);
+  sSlider.value = Math.round(s.sfxVolume * 100);
+  sensSlider.value = Math.round(s.sensitivity * 100);
 
+  document.getElementById("val-music").textContent = `${mSlider.value}%`;
+  document.getElementById("val-sfx").textContent = `${sSlider.value}%`;
+  document.getElementById("val-sens").textContent = `${sensSlider.value}%`;
 
-    document.querySelectorAll(".joystick-position-btn").forEach((btn) => {
-      btn.addEventListener("pointerdown", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
+  const joystickPosition = s.joystickPosition || "left";
 
-        const position = btn.dataset.joystickPosition;
+  document.querySelectorAll(".joystick-position-btn").forEach((btn) => {
+    btn.classList.toggle(
+      "active",
+      btn.dataset.joystickPosition === joystickPosition
+    );
+  });
+}
 
-        this.save.data.settings.joystickPosition = position;
-        this.save.save();
-
-        const joystick = document.getElementById("joystick");
-
-        if (joystick) {
-          joystick.classList.remove(
-            "position-left",
-            "position-center",
-            "position-right"
-          );
-          joystick.classList.add(`position-${position}`);
-        }
-
-      document.querySelectorAll(".joystick-position-btn").forEach((btn) => {
-        btn.classList.toggle(
-          "active",
-          btn.dataset.joystickPosition === joystickPosition
-        );
-      });
-      });
-    });
-
-  }
 
   showVictory(level, stats, earnedStars, notes) {
     document.getElementById("win-level-title").textContent = `Уровень ${level.id} — ${level.name}`;
@@ -317,6 +295,7 @@ export class UIManager {
       this.save.save();
     });
 
+
       document.querySelectorAll(".joystick-position-btn").forEach((btn) => {
         btn.addEventListener("pointerdown", (e) => {
           e.preventDefault();
@@ -343,6 +322,7 @@ export class UIManager {
           });
         });
       });
+
 
     document.getElementById("btn-reset-save").addEventListener("click", () => {
       this.save.reset();
